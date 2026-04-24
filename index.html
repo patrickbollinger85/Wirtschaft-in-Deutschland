@@ -1,0 +1,2180 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WBS Klasse 9 – Wirtschaft in Deutschland</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #1d4ed8;
+    --primary-dark: #1e3a8a;
+    --accent: #f59e0b;
+    --accent2: #10b981;
+    --bg: #f0f4f8;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --solved: #d1fae5;
+    --hint-bg: #fffbeb;
+    --hint-border: #fbbf24;
+    --correct: #22c55e;
+    --wrong: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.6; }
+
+  /* ─── OVERLAY ───────────────────────────────────────────── */
+  #login-overlay {
+    position: fixed; inset: 0; z-index: 9999;
+    background: rgba(15,23,42,0.96);
+    display: flex; align-items: center; justify-content: center; padding: 1rem;
+  }
+  .login-box {
+    background: #1e2a3a; border: 2px solid var(--accent); border-radius: 18px;
+    padding: 2.5rem 2rem; max-width: 460px; width: 100%; text-align: center;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  }
+  .login-box .icon { font-size: 3rem; margin-bottom: 1rem; }
+  .login-box h1 { font-size: 1.6rem; font-weight: 800; color: #fff; margin-bottom: 0.3rem; }
+  .login-box .subtitle { color: #94a3b8; font-size: 0.9rem; margin-bottom: 0.2rem; }
+  .login-box .topic { color: var(--accent); font-size: 1.05rem; font-weight: 700; margin-bottom: 1.5rem; }
+  .login-box input {
+    width: 100%; padding: 0.7rem 1rem; border-radius: 10px;
+    border: 1.5px solid #334155; background: #0f172a; color: #fff;
+    font-size: 0.95rem; margin-bottom: 0.75rem; outline: none;
+    transition: border-color 0.2s;
+  }
+  .login-box input:focus { border-color: var(--accent); }
+  .login-box input::placeholder { color: #475569; }
+  #btn-start {
+    width: 100%; padding: 0.85rem; background: var(--accent); color: #1e2a3a;
+    border: none; border-radius: 10px; font-weight: 800; font-size: 1rem;
+    cursor: pointer; transition: background 0.2s; margin-top: 0.5rem;
+  }
+  #btn-start:disabled { background: #475569; color: #94a3b8; cursor: not-allowed; }
+  #btn-start:not(:disabled):hover { background: #d97706; }
+  .login-box .login-hint { color: #94a3b8; font-size: 0.85rem; margin-bottom: 1.2rem; }
+  .inp-group { text-align: left; margin-bottom: 0.9rem; }
+  .inp-label { display: block; color: #cbd5e1; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.3rem; text-transform: uppercase; letter-spacing: 0.06em; }
+  .inp-hint { display: block; color: #64748b; font-size: 0.75rem; margin-top: 0.25rem; }
+  .login-box .dsgvo { color: #475569; font-size: 0.78rem; margin-top: 1rem; }
+
+  /* ─── HEADER ────────────────────────────────────────────── */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--primary-dark); color: #fff;
+    padding: 0.6rem 1.5rem; display: flex; align-items: center;
+    justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+  }
+  .header-left { font-size: 0.95rem; }
+  .header-left strong { font-size: 1.05rem; }
+  .header-right { display: flex; align-items: center; gap: 1rem; font-size: 0.85rem; }
+  #anon-code-display {
+    background: rgba(255,255,255,0.12); padding: 0.25rem 0.75rem;
+    border-radius: 20px; font-weight: 600; letter-spacing: 0.03em;
+  }
+  #user-display { color: #fde68a; font-weight: 600; }
+
+  /* ─── NAV TABS ──────────────────────────────────────────── */
+  .nav-tabs {
+    display: flex; gap: 0.4rem; overflow-x: auto;
+    padding: 1rem 1.5rem 0; background: #fff;
+    border-bottom: 2px solid var(--border);
+    scrollbar-width: none;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    padding: 0.55rem 1.1rem; border: none; background: transparent;
+    color: var(--muted); font-weight: 600; font-size: 0.88rem;
+    cursor: pointer; border-radius: 8px 8px 0 0; white-space: nowrap;
+    border-bottom: 3px solid transparent; transition: all 0.15s;
+  }
+  .tab-btn:hover { background: var(--bg); color: var(--primary); }
+  .tab-btn.active { background: var(--bg); color: var(--primary); border-bottom-color: var(--primary); }
+
+  /* ─── MAIN LAYOUT ───────────────────────────────────────── */
+  main { max-width: 900px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  .le-panel { display: none; }
+  .le-panel.active { display: block; }
+
+  /* ─── LERNEINHEIT HEADER ────────────────────────────────── */
+  .le-header {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    color: #fff; border-radius: 14px; padding: 1.4rem 1.6rem;
+    margin-bottom: 1.5rem; box-shadow: 0 4px 16px rgba(29,78,216,0.3);
+  }
+  .le-header .le-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.75; margin-bottom: 0.3rem; }
+  .le-header h2 { font-size: 1.45rem; font-weight: 800; margin-bottom: 0.6rem; }
+  .le-timeplan { font-size: 0.82rem; opacity: 0.88; line-height: 1.9; background: rgba(255,255,255,0.1); border-radius: 8px; padding: 0.7rem 1rem; margin-top: 0.8rem; white-space: pre-line; }
+
+  /* ─── TOPIC CARD ────────────────────────────────────────── */
+  .topic-card {
+    background: var(--card); border-radius: 14px; border: 1px solid var(--border);
+    margin-bottom: 1.5rem; overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .topic-head {
+    background: #f8fafc; border-bottom: 1px solid var(--border);
+    padding: 0.85rem 1.3rem; display: flex; align-items: center; gap: 0.6rem;
+  }
+  .topic-num {
+    background: var(--primary); color: #fff; font-weight: 700; font-size: 0.82rem;
+    padding: 0.2rem 0.6rem; border-radius: 20px; flex-shrink: 0;
+  }
+  .topic-head h3 { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+  .topic-body { padding: 1.3rem; }
+
+  /* ─── AUFGABE ───────────────────────────────────────────── */
+  .aufgabe-box {
+    background: #eff6ff; border: 1.5px solid #bfdbfe;
+    border-radius: 10px; padding: 1rem 1.2rem; margin-bottom: 1rem;
+  }
+  .aufgabe-box .aufg-label { font-size: 0.75rem; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.4rem; }
+  .aufgabe-box p { font-size: 0.97rem; }
+  .meta-row { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.6rem; font-size: 0.8rem; }
+  .meta-tag {
+    background: #dbeafe; color: #1e40af; padding: 0.15rem 0.6rem;
+    border-radius: 20px; font-weight: 600;
+  }
+  .meta-tag.gruen { background: #d1fae5; color: #065f46; }
+  .meta-tag.orange { background: #fef3c7; color: #92400e; }
+
+  /* ─── TIMER ─────────────────────────────────────────────── */
+  .timer-row { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.8rem; flex-wrap: wrap; }
+  .timer-display {
+    font-size: 1.3rem; font-weight: 800; color: var(--primary);
+    min-width: 4rem; letter-spacing: 0.05em;
+  }
+  .timer-display.urgent { color: var(--wrong); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+  .btn { padding: 0.45rem 1.1rem; border: none; border-radius: 8px; font-weight: 700; font-size: 0.88rem; cursor: pointer; transition: all 0.15s; }
+  .btn-start { background: var(--primary); color: #fff; }
+  .btn-start:hover { background: var(--primary-dark); }
+  .btn-start:disabled { background: #94a3b8; cursor: not-allowed; }
+  .btn-secondary { background: var(--border); color: var(--text); }
+  .btn-secondary:hover { background: #cbd5e1; }
+  .progress-hint { font-size: 0.78rem; color: var(--muted); margin-top: 0.3rem; }
+
+  /* ─── ANTWORTFELD ───────────────────────────────────────── */
+  .answer-block { margin: 1rem 0; }
+  .answer-label { display: block; font-size: 0.85rem; font-weight: 700; color: var(--text); margin-bottom: 0.4rem; }
+  .answer-field {
+    width: 100%; min-height: 100px; padding: 0.75rem 1rem;
+    border: 1.5px solid var(--border); border-radius: 10px;
+    font-family: 'Inter', sans-serif; font-size: 0.93rem; resize: vertical;
+    transition: border-color 0.2s; color: var(--text); background: #fafafa;
+  }
+  .answer-field:focus { border-color: var(--primary); outline: none; background: #fff; }
+  .answer-status { font-size: 0.75rem; color: var(--accent2); margin-top: 0.2rem; display: block; min-height: 1em; }
+
+  /* ─── MATERIAL ──────────────────────────────────────────── */
+  .material-section { margin-top: 1rem; }
+  .section-toggle {
+    width: 100%; text-align: left; padding: 0.7rem 1rem;
+    background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px;
+    font-weight: 700; font-size: 0.9rem; cursor: pointer; display: flex;
+    justify-content: space-between; align-items: center;
+    transition: background 0.15s; color: var(--text);
+  }
+  .section-toggle:hover { background: #e2e8f0; }
+  .section-toggle .arrow { transition: transform 0.2s; }
+  .section-toggle.open .arrow { transform: rotate(180deg); }
+  .section-content { display: none; padding: 1rem 0.2rem 0; }
+  .section-content.visible { display: block; }
+  .infotext { font-size: 0.93rem; line-height: 1.75; color: var(--text); }
+  .infotext h4 { font-size: 0.95rem; font-weight: 700; color: var(--primary-dark); margin: 1rem 0 0.4rem; }
+  .infotext ul, .infotext ol { padding-left: 1.4rem; margin: 0.4rem 0; }
+  .infotext li { margin-bottom: 0.25rem; }
+  .infotext strong { color: var(--primary-dark); }
+  .infotext .highlight { background: #fef9c3; padding: 0.15rem 0.4rem; border-radius: 4px; }
+
+  /* ─── MUSTERLÖSUNG ──────────────────────────────────────── */
+  .loesung-box {
+    background: var(--solved); border: 1.5px solid var(--accent2);
+    border-radius: 10px; padding: 1rem 1.2rem; margin-top: 0.8rem;
+    display: none;
+  }
+  .loesung-box.unlocked { display: block; }
+  .loesung-label { font-size: 0.78rem; font-weight: 700; color: #065f46; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.5rem; }
+  .loesung-box p, .loesung-box ul, .loesung-box ol { font-size: 0.9rem; }
+  .loesung-box ul { padding-left: 1.2rem; }
+  .loesung-box li { margin-bottom: 0.2rem; }
+  .loesung-locked {
+    background: #f8fafc; border: 1.5px dashed #94a3b8;
+    border-radius: 10px; padding: 0.8rem 1.2rem; margin-top: 0.8rem;
+    font-size: 0.85rem; color: var(--muted); text-align: center;
+  }
+
+  /* ─── BILD / SVG ────────────────────────────────────────── */
+  figure {
+    margin: 1.2rem 0; border-radius: 10px; overflow: hidden;
+    border: 1px solid var(--border); background: #fff;
+  }
+  figure img { width: 100%; display: block; max-height: 320px; object-fit: contain; background: #fff; }
+  figcaption { padding: 0.45rem 0.9rem; font-size: 11px; color: var(--muted); background: #f8fafc; border-top: 1px solid var(--border); }
+  figcaption a { color: var(--primary); }
+  .svg-wrap { padding: 1rem; background: #fff; }
+  .img-task { font-size: 0.88rem; font-style: italic; color: var(--primary-dark); margin: 0.6rem 0 1rem; padding: 0.5rem 0.8rem; background: #eff6ff; border-left: 3px solid var(--primary); border-radius: 0 8px 8px 0; }
+
+  /* ─── VIDEO ─────────────────────────────────────────────── */
+  .video-link {
+    display: flex; align-items: center; gap: 0.8rem;
+    background: #fef2f2; border: 1.5px solid #fca5a5; border-radius: 10px;
+    padding: 0.85rem 1.1rem; margin: 0.8rem 0; text-decoration: none; color: var(--text);
+    transition: background 0.15s;
+  }
+  .video-link:hover { background: #fee2e2; }
+  .video-icon { font-size: 1.5rem; flex-shrink: 0; }
+  .video-info { font-size: 0.88rem; }
+  .video-info strong { display: block; font-size: 0.93rem; color: #991b1b; }
+  .video-info .vid-meta { color: var(--muted); font-size: 0.8rem; }
+  .video-task { font-size: 0.85rem; font-style: italic; color: var(--primary-dark); margin: 0.3rem 0 1rem; }
+
+  /* ─── QUIZ ──────────────────────────────────────────────── */
+  .quiz-section { margin-top: 1.5rem; }
+  .quiz-locked-msg { background: #f1f5f9; border: 1.5px dashed var(--border); border-radius: 12px; padding: 1rem 1.2rem; text-align: center; color: var(--muted); font-size: 0.9rem; }
+  .quiz-progress { font-size: 0.8rem; color: var(--muted); margin-top: 0.3rem; }
+  .quiz-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 12px; padding: 1.2rem; margin-bottom: 1rem; }
+  .quiz-q { font-weight: 700; font-size: 0.97rem; margin-bottom: 0.8rem; }
+  .quiz-options { display: flex; flex-direction: column; gap: 0.5rem; }
+  .quiz-opt {
+    padding: 0.6rem 1rem; background: #f8fafc; border: 1.5px solid var(--border);
+    border-radius: 8px; cursor: pointer; font-size: 0.9rem; text-align: left;
+    transition: all 0.15s;
+  }
+  .quiz-opt:hover:not(:disabled) { background: #eff6ff; border-color: var(--primary); }
+  .quiz-opt.correct { background: #d1fae5; border-color: var(--correct); color: #065f46; }
+  .quiz-opt.wrong { background: #fee2e2; border-color: var(--wrong); color: #991b1b; }
+  .quiz-opt:disabled { cursor: not-allowed; }
+  .quiz-hint { font-size: 0.82rem; margin-top: 0.6rem; padding: 0.5rem 0.8rem; border-radius: 8px; }
+  .quiz-hint.correct { background: #d1fae5; color: #065f46; }
+  .quiz-hint.wrong { background: #fee2e2; color: #991b1b; }
+  .quiz-result { text-align: center; padding: 1rem; background: #eff6ff; border-radius: 10px; font-weight: 700; font-size: 1.05rem; color: var(--primary); }
+
+  /* ─── FEEDBACK ──────────────────────────────────────────── */
+  .feedback-section {
+    background: #fafafa; border: 1px solid var(--border); border-radius: 14px;
+    padding: 1.3rem; margin-top: 2rem;
+  }
+  .feedback-section h4 { font-size: 1rem; font-weight: 700; margin-bottom: 1rem; }
+  .fb-row { margin-bottom: 1rem; }
+  .fb-label { font-size: 0.87rem; font-weight: 600; margin-bottom: 0.4rem; display: block; }
+  .fb-stars { display: flex; gap: 0.4rem; }
+  .fb-star { font-size: 1.4rem; cursor: pointer; filter: grayscale(1); transition: filter 0.1s; }
+  .fb-star.active { filter: none; }
+  .fb-text { width: 100%; padding: 0.6rem 0.9rem; border: 1.5px solid var(--border); border-radius: 8px; font-size: 0.9rem; min-height: 70px; resize: vertical; font-family: 'Inter',sans-serif; }
+  .btn-feedback { background: var(--primary); color: #fff; padding: 0.6rem 1.5rem; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
+  .btn-feedback:hover { background: var(--primary-dark); }
+  .fb-sent { color: var(--accent2); font-weight: 700; font-size: 0.9rem; margin-top: 0.5rem; display: none; }
+
+  /* ─── EXPORT ────────────────────────────────────────────── */
+  .export-bar { text-align: center; margin-top: 2rem; padding: 1rem; }
+  .btn-export { background: var(--accent2); color: #fff; padding: 0.7rem 1.6rem; border: none; border-radius: 10px; font-weight: 700; font-size: 0.95rem; cursor: pointer; }
+  .btn-export:hover { background: #059669; }
+
+  /* ─── DIVIDER ───────────────────────────────────────────── */
+  .section-divider { border: none; border-top: 2px dashed var(--border); margin: 1.5rem 0; }
+
+  @media(max-width:600px){
+    .le-header h2 { font-size: 1.2rem; }
+    .nav-tabs { padding: 0.75rem 0.75rem 0; }
+    .tab-btn { padding: 0.45rem 0.8rem; font-size: 0.8rem; }
+    main { padding: 1rem 0.75rem 3rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── ANMELDE-OVERLAY ──────────────────────────────────────────────── -->
+<div id="login-overlay">
+  <div class="login-box">
+    <div class="icon">📊</div>
+    <h1>Willkommen zur Lernseite</h1>
+    <p class="subtitle">WBS · Klasse 9 · Realschule BW</p>
+    <p class="topic">Wirtschaft in Deutschland</p>
+    <p class="login-hint">Kein Name nötig – nur deine Initialen und Klasse.</p>
+    <div class="inp-group">
+      <label class="inp-label" for="inp-initialen">Deine Initialen</label>
+      <input type="text" id="inp-initialen" placeholder="z. B. M.K." maxlength="6" autocomplete="off" spellcheck="false">
+      <span class="inp-hint">Erster Buchstabe Vorname + Nachname, z. B. Max Kraft → M.K.</span>
+    </div>
+    <div class="inp-group">
+      <label class="inp-label" for="inp-klasse">Deine Klasse</label>
+      <input type="text" id="inp-klasse" placeholder="z. B. 9b" maxlength="8" autocomplete="off" spellcheck="false">
+    </div>
+    <button id="btn-start" disabled>🚀 Jetzt starten</button>
+    <p class="dsgvo">⚠️ Keine persönlichen Daten – nur Initialen werden lokal im Browser gespeichert. Es wird nichts übertragen.</p>
+  </div>
+</div>
+
+<!-- ── STICKY HEADER ────────────────────────────────────────────────── -->
+<header>
+  <div class="header-left">
+    <strong>WBS · Klasse 9</strong><br>
+    <span>Wirtschaft in Deutschland</span>
+  </div>
+  <div class="header-right">
+    <span id="user-display" title="Initialen · Klasse">–</span>
+    <span id="anon-code-display">–</span>
+  </div>
+</header>
+
+<!-- ── NAV TABS ─────────────────────────────────────────────────────── -->
+<div class="nav-tabs" id="nav-tabs">
+  <button class="tab-btn active" data-le="1">LE 1 · Wirtschaftsstandort</button>
+  <button class="tab-btn" data-le="2">LE 2 · Soziale Marktwirtschaft</button>
+  <button class="tab-btn" data-le="3">LE 3 · Markt & Preise</button>
+  <button class="tab-btn" data-le="4">LE 4 · Konjunktur</button>
+  <button class="tab-btn" data-le="5">LE 5 · Herausforderungen</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- LE 1: DEUTSCHLAND ALS WIRTSCHAFTSSTANDORT                        -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<main>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- LE 1: DEUTSCHLAND ALS WIRTSCHAFTSSTANDORT                        -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="le-panel active" id="le1">
+  <div class="le-header">
+    <div class="le-label">Lerneinheit 1 · 90 Min</div>
+    <h2>🏭 Deutschland als Wirtschaftsstandort</h2>
+    <div class="le-timeplan">⏱ Zeitplan:
+• Einstieg / Ankommen:            5 Min
+• 1.1 Wirtschaftssektoren:       25 Min  (Aufgabe a–c · Material · Lösung)
+• 1.2 Wirtschaftskreislauf:      25 Min  (Aufgabe a–c · Material · Lösung)
+• Quiz Lernkontrolle:             5 Min  (entsperrt wenn beide Timer abgelaufen)
+• Sicherung / Abschluss:        10 Min
+• Puffer:                        20 Min  ──  Gesamt: 90 Min ✓
+💡 Musterlösung entsperrt sich automatisch nach 60 % der Timer-Zeit (≈ 15 Min).</div>
+  </div>
+
+  <!-- ── 1.1 ──────────────────────────────────────────────────────── -->
+  <div class="topic-card">
+    <div class="topic-head">
+      <span class="topic-num">1.1</span>
+      <h3>Wirtschaftssektoren &amp; Deutschlands Stellung in der Welt</h3>
+    </div>
+    <div class="topic-body">
+
+      <div class="aufgabe-box">
+        <div class="aufg-label">🎯 Deine Aufgabe – Einzelarbeit</div>
+        <p>Stell dir vor, du erklärst einem Freund, warum Deutschland eines der reichsten Länder der Welt ist – obwohl es keine Bodenschätze wie Öl hat. Das Material hilft dir dabei!</p>
+        <ol style="margin:0.7rem 0 0 1.2rem;font-size:0.97rem;line-height:1.9;">
+          <li><strong>a) Erkläre</strong> die drei Wirtschaftssektoren mit je einem eigenen Beispiel aus deinem Alltag. Begründe deine Zuordnung in einem Satz.</li>
+          <li><strong>b) Beschreibe</strong> anhand des Diagramms, in welchem Sektor die meisten Menschen in Deutschland arbeiten, und erkläre, was das über den Entwicklungsstand des Landes aussagt.</li>
+          <li><strong>c) Beurteile:</strong> Warum ist es riskant, wenn ein Land fast nur von einem einzigen Sektor abhängt? Nenne ein konkretes Risiko.</li>
+        </ol>
+        <div class="meta-row">
+          <span class="meta-tag">⏱ 25 Min</span>
+          <span class="meta-tag gruen">👤 Einzelarbeit</span>
+          <span class="meta-tag orange">Niveau M · BP 3.1.3</span>
+        </div>
+      </div>
+
+      <div class="timer-row">
+        <span class="timer-display" id="le1-t1-display">25:00</span>
+        <button class="btn btn-start" id="le1-t1-btn" onclick="toggleTimer('le1-t1',1500)">▶ Starten</button>
+        <span class="progress-hint" id="le1-t1-prog">Musterlösung entsperrt bei 60 % (≈ 15:00 Min)</span>
+      </div>
+
+      <div class="answer-block">
+        <label class="answer-label" for="answer-le1-t1">✏️ Meine Antworten (a / b / c)</label>
+        <textarea id="answer-le1-t1" class="answer-field" placeholder="a) Primärer Sektor: …&#10;b) …&#10;c) …" rows="7"></textarea>
+        <span id="answer-le1-t1-status" class="answer-status"></span>
+      </div>
+
+      <div class="material-section">
+        <button class="section-toggle" onclick="toggleSection('mat-le1-t1')">
+          📚 Informationsmaterial öffnen <span class="arrow">▼</span>
+        </button>
+        <div class="section-content" id="mat-le1-t1">
+          <div class="infotext">
+
+            <h4>🌍 Deutschland in der Weltwirtschaft</h4>
+            <p>Deutschland ist mit einem <strong>Bruttoinlandsprodukt (BIP) von ca. 4,1 Billionen Euro</strong> (2023) die <strong>viertgrößte Volkswirtschaft der Welt</strong> – hinter den USA, China und Japan. Innerhalb der Europäischen Union ist Deutschland die mit Abstand größte Volkswirtschaft und trägt etwa ein Viertel zur gesamten EU-Wirtschaftsleistung bei.</p>
+            <p style="margin-top:0.6rem">Besonders bemerkenswert: Deutschland hat kaum nennenswerte Rohstoffvorkommen wie Öl oder Erdgas. Sein Reichtum basiert stattdessen auf <strong>Wissen, Technologie, Qualität und Export</strong>. Mit Exporten von über 1,5 Billionen Euro jährlich ist Deutschland einer der größten Warenexporteure der Welt. Die wichtigsten Handelspartner sind die USA, China, Frankreich und die Niederlande.</p>
+
+            <h4>⚙️ Die drei Wirtschaftssektoren</h4>
+            <p>Ökonomen teilen alle wirtschaftlichen Aktivitäten in drei Sektoren ein. Diese Einteilung zeigt, wie eine Volkswirtschaft strukturiert ist:</p>
+
+            <p style="margin-top:0.8rem"><strong>1️⃣ Primärer Sektor – Urproduktion</strong></p>
+            <p>Hier werden Rohstoffe direkt aus der Natur gewonnen: Landwirtschaft, Forstwirtschaft, Fischerei, Bergbau. In Entwicklungsländern arbeiten hier oft über 50 % der Menschen. In Deutschland sind es nur noch <strong>ca. 1,5 %</strong> der Erwerbstätigen – Landwirtschaft ist hochmechanisiert und effizient.</p>
+
+            <p style="margin-top:0.8rem"><strong>2️⃣ Sekundärer Sektor – Industrie &amp; Verarbeitung</strong></p>
+            <p>Rohstoffe werden zu Produkten weiterverarbeitet: Maschinenbau, Automobilindustrie, Chemie, Elektronik, Bau. In Deutschland arbeiten hier ca. <strong>24 % der Erwerbstätigen</strong>. Deutschland ist weltweit führend im Maschinenbau und bei Autos (VW, BMW, Mercedes, Porsche). Das Schlagwort „Made in Germany" gilt international als Qualitätsversprechen.</p>
+
+            <p style="margin-top:0.8rem"><strong>3️⃣ Tertiärer Sektor – Dienstleistungen</strong></p>
+            <p>Alles, was kein physisches Produkt herstellt: Handel, Banken &amp; Versicherungen, Bildung, Gesundheit, IT, Tourismus, Transport, Beratung, Medien. Mit über <strong>74 % der Beschäftigten</strong> ist dies der mit Abstand größte Sektor. Ein hoher Dienstleistungsanteil ist typisch für hochentwickelte Industrieländer – auch USA, Japan und Großbritannien zeigen dieses Muster.</p>
+
+            <h4>📊 Wichtige Wirtschaftszahlen (ca. 2023)</h4>
+            <ul>
+              <li>BIP: ca. <strong>4,1 Billionen Euro</strong></li>
+              <li>Erwerbstätige: ca. <strong>45,9 Millionen</strong> Personen</li>
+              <li>Exporte: über <strong>1,56 Billionen Euro</strong> pro Jahr</li>
+              <li>Arbeitslosenquote: ca. <strong>5,7 %</strong> (2023)</li>
+              <li>Anteil Industrie am BIP: ca. <strong>22 %</strong></li>
+              <li>Anteil Dienstleistungen am BIP: ca. <strong>70 %</strong></li>
+            </ul>
+
+            <figure>
+              <div class="svg-wrap">
+                <svg width="100%" viewBox="0 0 520 210" xmlns="http://www.w3.org/2000/svg" role="img">
+                  <title>Anteile der Wirtschaftssektoren an den Beschäftigten in Deutschland</title>
+                  <rect width="520" height="210" fill="#f8fafc" rx="8"/>
+                  <text x="260" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b" font-family="Inter,sans-serif">Beschäftigte nach Sektoren – Deutschland (ca. 2023)</text>
+                  <!-- Primär -->
+                  <rect x="40" y="45" width="16" height="130" fill="#10b981" rx="3"/>
+                  <text x="48" y="190" text-anchor="middle" font-size="10" fill="#1e293b" font-family="Inter,sans-serif">Primär</text>
+                  <text x="48" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46" font-family="Inter,sans-serif">1,5%</text>
+                  <text x="48" y="100" text-anchor="middle" font-size="9" fill="#fff" font-family="Inter,sans-serif" transform="rotate(-90 48 100)">Landwirtschaft</text>
+                  <!-- Sekundär -->
+                  <rect x="100" y="45" width="86" height="130" fill="#1d4ed8" rx="3"/>
+                  <text x="143" y="190" text-anchor="middle" font-size="10" fill="#1e293b" font-family="Inter,sans-serif">Sekundär</text>
+                  <text x="143" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a" font-family="Inter,sans-serif">24%</text>
+                  <text x="143" y="120" text-anchor="middle" font-size="10" fill="#fff" font-family="Inter,sans-serif">Industrie</text>
+                  <!-- Tertiär -->
+                  <rect x="230" y="5" width="270" height="170" fill="#f59e0b" rx="3"/>
+                  <text x="365" y="190" text-anchor="middle" font-size="10" fill="#1e293b" font-family="Inter,sans-serif">Tertiärer Sektor (Dienstleistungen)</text>
+                  <text x="365" y="38" text-anchor="middle" font-size="14" font-weight="800" fill="#92400e" font-family="Inter,sans-serif">74,5%</text>
+                  <text x="365" y="100" text-anchor="middle" font-size="11" fill="#7c2d12" font-family="Inter,sans-serif">Handel · IT · Gesundheit · Bildung · Banken</text>
+                  <text x="260" y="205" text-anchor="middle" font-size="9" fill="#64748b" font-family="Inter,sans-serif">Quelle: Destatis 2023 / eigene Darstellung · Inline-SVG</text>
+                </svg>
+              </div>
+              <figcaption>Beschäftigte nach Wirtschaftssektoren in Deutschland, ca. 2023 · Inline-SVG, eigene Darstellung nach Destatis</figcaption>
+            </figure>
+            <p class="img-task">🔍 Aufgabe b bezieht sich auf dieses Diagramm: Welcher Sektor dominiert klar? Was schließt du daraus über den Entwicklungsstand Deutschlands im internationalen Vergleich? Nenne auch ein Land, das vermutlich einen viel höheren Anteil im primären Sektor hat.</p>
+
+            <h4>💡 Strukturwandel – die Sektoren verändern sich</h4>
+            <p>Historisch hat Deutschland einen klassischen <strong>Strukturwandel</strong> durchlaufen: Im 19. Jahrhundert dominierten Landwirtschaft und frühe Industrie. Im 20. Jahrhundert wurde Deutschland zur Industrienation. Heute verlagert sich immer mehr in den Dienstleistungssektor – getrieben durch Digitalisierung und globale Arbeitsteilung.</p>
+            <p style="margin-top:0.5rem">Dieser Wandel ist nicht ohne Risiken: Wenn Industriearbeitsplätze ins Ausland verlagert werden (z. B. Textilindustrie nach Asien), entstehen Arbeitslosigkeit und soziale Spannungen in betroffenen Regionen. Gleichzeitig entstehen neue, oft höher qualifizierte Jobs im Dienstleistungsbereich.</p>
+
+          </div>
+        </div>
+      </div>
+
+      <div class="loesung-locked" id="lock-le1-t1">🔒 Musterlösung entsperrt automatisch nach 60 % der Timer-Zeit (≈ 15:00 Min).</div>
+      <div class="loesung-box" id="loesung-le1-t1">
+        <div class="loesung-label">✅ Musterlösung</div>
+        <p><strong>a) Drei Sektoren mit Alltagsbeispielen:</strong></p>
+        <ul>
+          <li><em>Primär:</em> Ein Bauer erntet Weizen → direkte Gewinnung aus der Natur. In D nur 1,5 % der Jobs.</li>
+          <li><em>Sekundär:</em> Eine Fabrik baut aus Stahl ein Auto → Rohstoff wird zu Produkt verarbeitet. Ca. 24 % der Jobs.</li>
+          <li><em>Tertiär:</em> Eine Ärztin behandelt Patienten / ein Lehrer unterrichtet → kein Produkt, sondern Leistung für andere. Über 74 % der Jobs.</li>
+        </ul>
+        <p style="margin-top:0.5rem"><strong>b) Diagramm-Auswertung:</strong> Der tertiäre Sektor dominiert mit über 74 %. Das zeigt: Deutschland ist eine hochentwickelte Volkswirtschaft – höherer Wohlstand erlaubt es, viele Dienstleistungen (Gesundheit, Bildung, IT) zu kaufen. Zum Vergleich: In ärmeren Ländern wie Äthiopien oder Bangladesch arbeiten noch über 40 % in der Landwirtschaft (Primärsektor).</p>
+        <p style="margin-top:0.5rem"><strong>c) Risiko der Abhängigkeit:</strong> Wenn ein Land fast nur Industrie hat (wie früher das Ruhrgebiet mit Kohle), kann ein Niedergang dieser Branche ganze Regionen in die Krise stürzen. Beispiel: Als Kohle und Stahl nicht mehr gefragt waren, entstanden im Ruhrgebiet Massenarbeitslosigkeit und sozialer Zerfall. Diversifikation über mehrere Sektoren schützt davor.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 1.2 ──────────────────────────────────────────────────────── -->
+  <div class="topic-card">
+    <div class="topic-head">
+      <span class="topic-num">1.2</span>
+      <h3>Der Wirtschaftskreislauf – Wer hängt mit wem zusammen?</h3>
+    </div>
+    <div class="topic-body">
+
+      <div class="aufgabe-box">
+        <div class="aufg-label">🎯 Deine Aufgabe – Partnerarbeit</div>
+        <p>Stell dir vor, du bekommst morgen dein erstes Gehalt. Was passiert mit diesem Geld in der Volkswirtschaft? Genau darum geht es im Wirtschaftskreislauf!</p>
+        <ol style="margin:0.7rem 0 0 1.2rem;font-size:0.97rem;line-height:1.9;">
+          <li><strong>a) Beschreibe</strong> in eigenen Worten, wie der <em>einfache</em> Wirtschaftskreislauf zwischen Haushalten und Unternehmen funktioniert. Erkläre dabei beide Stromarten: Geld- und Güterstrom.</li>
+          <li><strong>b) Erkläre</strong> mithilfe des Diagramms, was der Staat zum Kreislauf beiträgt. Nenne je <em>zwei</em> konkrete Einnahmen und <em>zwei</em> Ausgaben des Staates aus deinem Alltag.</li>
+          <li><strong>c) Analysiere:</strong> Was passiert mit dem Wirtschaftskreislauf, wenn Haushalte plötzlich sehr viel sparen und kaum noch konsumieren? Beschreibe die Kettenreaktion in mindestens drei Schritten.</li>
+        </ol>
+        <div class="meta-row">
+          <span class="meta-tag">⏱ 25 Min</span>
+          <span class="meta-tag gruen">👥 Partnerarbeit</span>
+          <span class="meta-tag orange">Niveau M · BP 3.1.3</span>
+        </div>
+      </div>
+
+      <div class="timer-row">
+        <span class="timer-display" id="le1-t2-display">25:00</span>
+        <button class="btn btn-start" id="le1-t2-btn" onclick="toggleTimer('le1-t2',1500)">▶ Starten</button>
+        <span class="progress-hint" id="le1-t2-prog">Musterlösung entsperrt bei 60 % (≈ 15:00 Min)</span>
+      </div>
+
+      <div class="answer-block">
+        <label class="answer-label" for="answer-le1-t2">✏️ Meine Antworten (a / b / c)</label>
+        <textarea id="answer-le1-t2" class="answer-field" placeholder="a) Einfacher Kreislauf: …&#10;b) Staat – Einnahmen: … Ausgaben: …&#10;c) Sparparadoxon: …" rows="8"></textarea>
+        <span id="answer-le1-t2-status" class="answer-status"></span>
+      </div>
+
+      <div class="material-section">
+        <button class="section-toggle" onclick="toggleSection('mat-le1-t2')">
+          📚 Informationsmaterial öffnen <span class="arrow">▼</span>
+        </button>
+        <div class="section-content" id="mat-le1-t2">
+          <div class="infotext">
+
+            <h4>🔄 Was ist der Wirtschaftskreislauf?</h4>
+            <p>Der Wirtschaftskreislauf ist ein <strong>volkswirtschaftliches Modell</strong>, das vereinfacht darstellt, wie Geld und Güter zwischen den verschiedenen Akteuren einer Volkswirtschaft fließen. Das Grundprinzip: <span class="highlight">Was einer ausgibt, ist die Einnahme eines anderen.</span> So entsteht ein geschlossener Kreislauf.</p>
+
+            <h4>🏠🏭 Der einfache Wirtschaftskreislauf</h4>
+            <p>Im einfachsten Modell gibt es zwei Akteure:</p>
+            <ul>
+              <li><strong>Private Haushalte</strong> (du, deine Familie): Sie besitzen die Produktionsfaktoren – vor allem <em>Arbeit</em>, aber auch <em>Boden</em> und <em>Kapital</em> (Ersparnisse, Immobilien).</li>
+              <li><strong>Unternehmen</strong>: Sie produzieren Güter und Dienstleistungen und benötigen dafür die Produktionsfaktoren der Haushalte.</li>
+            </ul>
+            <p style="margin-top:0.6rem">Es gibt <strong>zwei Kreisläufe gleichzeitig</strong>, die entgegengesetzt fließen:</p>
+            <ul>
+              <li><strong>Geldstrom:</strong> Unternehmen zahlen Lohn/Gehalt an Haushalte → Haushalte zahlen Konsumausgaben an Unternehmen → Kreislauf schließt sich</li>
+              <li><strong>Güterstrom:</strong> Haushalte liefern Arbeitskraft an Unternehmen → Unternehmen liefern Güter &amp; Dienstleistungen an Haushalte</li>
+            </ul>
+
+            <figure>
+              <div class="svg-wrap">
+                <svg width="100%" viewBox="0 0 540 270" xmlns="http://www.w3.org/2000/svg" role="img">
+                  <title>Einfacher Wirtschaftskreislauf zwischen Haushalten und Unternehmen</title>
+                  <rect width="540" height="270" fill="#f8fafc" rx="10"/>
+                  <text x="270" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b" font-family="Inter,sans-serif">Einfacher Wirtschaftskreislauf</text>
+                  <!-- Haushalte -->
+                  <rect x="20" y="90" width="145" height="90" rx="12" fill="#1d4ed8"/>
+                  <text x="93" y="126" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Inter,sans-serif">🏠 Private</text>
+                  <text x="93" y="146" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Inter,sans-serif">Haushalte</text>
+                  <text x="93" y="170" text-anchor="middle" font-size="9" fill="#bfdbfe" font-family="Inter,sans-serif">Arbeit · Boden · Kapital</text>
+                  <!-- Unternehmen -->
+                  <rect x="375" y="90" width="145" height="90" rx="12" fill="#f59e0b"/>
+                  <text x="448" y="126" text-anchor="middle" font-size="13" font-weight="700" fill="#1e2a3a" font-family="Inter,sans-serif">🏭 Unter-</text>
+                  <text x="448" y="146" text-anchor="middle" font-size="13" font-weight="700" fill="#1e2a3a" font-family="Inter,sans-serif">nehmen</text>
+                  <text x="448" y="170" text-anchor="middle" font-size="9" fill="#78350f" font-family="Inter,sans-serif">Produktion · Güter · Dienste</text>
+                  <!-- Pfeil oben: GÜTERSTROM Arbeit → Unternehmen -->
+                  <path d="M 170 115 L 370 115" stroke="#1d4ed8" stroke-width="2.5" fill="none" marker-end="url(#aB)"/>
+                  <text x="270" y="108" text-anchor="middle" font-size="11" fill="#1d4ed8" font-family="Inter,sans-serif" font-weight="600">Arbeitskraft / Produktionsfaktoren</text>
+                  <text x="270" y="96" text-anchor="middle" font-size="9" fill="#64748b" font-family="Inter,sans-serif">← Güterstrom →</text>
+                  <!-- Pfeil Lohn ← zurück -->
+                  <path d="M 370 155 L 170 155" stroke="#f59e0b" stroke-width="2.5" fill="none" marker-end="url(#aO)"/>
+                  <text x="270" y="175" text-anchor="middle" font-size="11" fill="#92400e" font-family="Inter,sans-serif" font-weight="600">Lohn / Gehalt / Zinsen / Miete</text>
+                  <text x="270" y="188" text-anchor="middle" font-size="9" fill="#64748b" font-family="Inter,sans-serif">← Geldstrom →</text>
+                  <!-- Unterer Bogen Güter und Konsum -->
+                  <path d="M 165 200 Q 270 250 375 200" stroke="#10b981" stroke-width="2.5" fill="none" marker-end="url(#aG)"/>
+                  <text x="270" y="247" text-anchor="middle" font-size="10" fill="#065f46" font-family="Inter,sans-serif" font-weight="600">Güter &amp; Dienstleistungen / Konsumausgaben</text>
+                  <!-- defs -->
+                  <defs>
+                    <marker id="aB" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#1d4ed8"/></marker>
+                    <marker id="aO" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#f59e0b"/></marker>
+                    <marker id="aG" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#10b981"/></marker>
+                  </defs>
+                  <text x="270" y="265" text-anchor="middle" font-size="9" fill="#94a3b8" font-family="Inter,sans-serif">Inline-SVG · eigene Darstellung · gemeinfrei</text>
+                </svg>
+              </div>
+              <figcaption>Einfacher Wirtschaftskreislauf – Geld- und Güterströme zwischen Haushalten und Unternehmen · Inline-SVG</figcaption>
+            </figure>
+            <p class="img-task">🔍 Verfolge die drei Pfeilfarben: Blau = Produktionsfaktoren, Orange = Geldzahlungen, Grün = Güter/Dienstleistungen. Erkläre einem Mitschüler mündlich, was passiert, wenn du in einem Supermarkt einkaufst – welche Ströme fließen?</p>
+
+            <h4>🏛️ Der erweiterte Wirtschaftskreislauf: Der Staat kommt dazu</h4>
+            <p>Im realen Leben spielt der Staat eine wichtige Rolle. Er greift in den Kreislauf ein – einerseits als <strong>Einnahmeerzeuger</strong>, andererseits als <strong>Ausgabenstelle</strong>:</p>
+
+            <p style="margin-top:0.7rem"><strong>Einnahmen des Staates (er nimmt herein):</strong></p>
+            <ul>
+              <li><strong>Einkommensteuer:</strong> Du verdienst 2.000 € → der Staat behält z. B. 300 € ein</li>
+              <li><strong>Mehrwertsteuer (19 %):</strong> Beim Kauf eines 100-€-Produkts gehen 16 € ans Finanzamt</li>
+              <li><strong>Körperschaftsteuer:</strong> Unternehmen zahlen Steuern auf ihre Gewinne</li>
+              <li><strong>Sozialversicherungsbeiträge:</strong> Arbeitnehmer und Arbeitgeber zahlen in Kranken-, Renten-, Pflege- und Arbeitslosenversicherung</li>
+            </ul>
+
+            <p style="margin-top:0.7rem"><strong>Ausgaben des Staates (er gibt heraus):</strong></p>
+            <ul>
+              <li><strong>Sozialleistungen an Haushalte:</strong> Kindergeld (250 € monatlich), Arbeitslosengeld, Bürgergeld, Wohngeld, Renten</li>
+              <li><strong>Subventionen an Unternehmen:</strong> z. B. Förderung für Solaranlagen, Elektroautos, Landwirtschaft</li>
+              <li><strong>Öffentliche Investitionen:</strong> Straßenbau, Schulen, Krankenhäuser, Bahnnetz</li>
+              <li><strong>Staatskonsum:</strong> Gehälter für Beamte, Lehrer, Polizei, Richter</li>
+            </ul>
+
+            <h4>⚠️ Das Sparparadoxon</h4>
+            <p>Was passiert, wenn alle gleichzeitig sparen? Das klingt tugendhaft – ist aber volkswirtschaftlich gefährlich. Wenn Haushalte weniger konsumieren, sinken die Einnahmen der Unternehmen. Diese produzieren weniger, entlassen Mitarbeiter. Jetzt haben noch mehr Haushalte weniger Geld – und sparen noch mehr aus Angst. Der Kreislauf bricht zusammen. Dieses Phänomen nennen Ökonomen das <strong>„Sparparadoxon"</strong> – was für den Einzelnen vernünftig ist, kann gesamtwirtschaftlich schaden.</p>
+
+            <a class="video-link" href="https://www.youtube.com/watch?v=vTZ7yOvl40I" target="_blank" rel="noopener">
+              <span class="video-icon">▶️</span>
+              <span class="video-info">
+                <strong>Wirtschaftskreislauf einfach erklärt (explainity® · ca. 5 Min)</strong>
+                <span class="vid-meta">YouTube · explainity GmbH · kostenlos · empfohlen für Aufgabe b</span>
+              </span>
+            </a>
+            <p class="video-task">🔍 Beobachtungsauftrag: Welche Akteure kommen im erweiterten Kreislauf zusätzlich vor? Welche zwei Geldflüsse zwischen Staat und Haushalten werden gezeigt?</p>
+
+          </div>
+        </div>
+      </div>
+
+      <div class="loesung-locked" id="lock-le1-t2">🔒 Musterlösung entsperrt automatisch nach 60 % der Timer-Zeit.</div>
+      <div class="loesung-box" id="loesung-le1-t2">
+        <div class="loesung-label">✅ Musterlösung</div>
+        <p><strong>a) Einfacher Kreislauf:</strong> Haushalte bieten Arbeitskraft an → Unternehmen zahlen Lohn (Geldstrom) → Haushalte kaufen mit dem Lohn Güter von Unternehmen (Konsumausgaben = Geldstrom zurück) → Unternehmen produzieren Güter (Güterstrom). Geld- und Güterströme fließen entgegengesetzt.</p>
+        <p style="margin-top:0.5rem"><strong>b) Staat:</strong></p>
+        <ul>
+          <li>Einnahmen (Beispiele): Einkommensteuer (wenn du arbeitest, behält der Staat einen Teil); Mehrwertsteuer (19 % beim Einkauf)</li>
+          <li>Ausgaben (Beispiele): Kindergeld (250 €/Kind/Monat); Lehrgehälter (Staatskonsum)</li>
+        </ul>
+        <p style="margin-top:0.5rem"><strong>c) Sparparadoxon – Kettenreaktion:</strong> 1. Haushalte sparen mehr → kaufen weniger ein. 2. Unternehmen haben weniger Umsatz → reduzieren Produktion. 3. Unternehmen entlassen Mitarbeiter → Arbeitslosigkeit steigt. 4. Noch mehr Haushalte haben weniger Einkommen → sparen noch mehr aus Angst. 5. Der Kreislauf schrumpft weiter → Rezession droht.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz LE1 -->
+  <div class="quiz-section" id="quiz-le1">
+    <div class="quiz-locked-msg" id="quiz-le1-lock">
+      🔒 Quiz – entsperrt sobald beide Timer vollständig abgelaufen sind.
+      <div class="quiz-progress" id="quiz-le1-prog">Timer abgeschlossen: 0 / 2</div>
+    </div>
+    <div id="quiz-le1-content" style="display:none">
+      <h4 style="margin-bottom:0.8rem;font-size:1rem;">🧠 Lernkontrolle (5 Min)</h4>
+      <div class="quiz-card">
+        <div class="quiz-q">1. Welcher Wirtschaftssektor umfasst in Deutschland über 74 % aller Beschäftigten?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz('le1','q1',this,false,'le1-1-hint')">Primärer Sektor (Landwirtschaft)</button>
+          <button class="quiz-opt" onclick="checkQuiz('le1','q1',this,false,'le1-1-hint')">Sekundärer Sektor (Industrie)</button>
+          <button class="quiz-opt" onclick="checkQuiz('le1','q1',this,true,'le1-1-hint')">Tertiärer Sektor (Dienstleistungen)</button>
+          <button class="quiz-opt" onclick="checkQuiz('le1','q1',this,false,'le1-1-hint')">Quartärer Sektor (Informationen)</button>
+        </div>
+        <div id="le1-1-hint" class="quiz-hint" style="display:none"></div>
+      </div>
+      <div class="quiz-card">
+        <div class="quiz-q">2. Was beschreibt das „Sparparadoxon"?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz('le1','q2',this,false,'le1-2-hint')">Sparen ist immer gut für die Volkswirtschaft</button>
+          <button class="quiz-opt" onclick="checkQuiz('le1','q2',this,false,'le1-2-hint')">Der Staat soll mehr sparen, um die Wirtschaft anzukurbeln</button>
+          <button class="quiz-opt" onclick="checkQuiz('le1','q2',this,true,'le1-2-hint')">Was für den Einzelnen vernünftig ist (sparen), kann gesamtwirtschaftlich schaden</button>
+          <button class="quiz-opt" onclick="checkQuiz('le1','q2',this,false,'le1-2-hint')">Unternehmen dürfen nicht sparen, nur Haushalte</button>
+        </div>
+        <div id="le1-2-hint" class="quiz-hint" style="display:none"></div>
+      </div>
+      <div id="quiz-le1-result" class="quiz-result" style="display:none"></div>
+    </div>
+  </div>
+
+  <div class="feedback-section">
+    <h4>💬 Feedback zur Lerneinheit 1 <span style="font-weight:400;color:var(--muted);font-size:0.85rem;">(freiwillig, außerhalb der Unterrichtszeit)</span></h4>
+    <div class="fb-row"><span class="fb-label">Wie gut hast du den Stoff verstanden?</span><div class="fb-stars" id="fb-le1-verstehen" data-key="le1-verstehen"></div></div>
+    <div class="fb-row"><span class="fb-label">Wie schwierig war die Einheit für dich?</span><div class="fb-stars" id="fb-le1-schwierigkeit" data-key="le1-schwierigkeit"></div></div>
+    <div class="fb-row"><span class="fb-label">Das Wichtigste für mich war … *</span><textarea class="fb-text" id="fb-le1-wichtigstes" placeholder="Schreibe in 1–2 Sätzen …"></textarea></div>
+    <button class="btn-feedback" onclick="saveFeedback('le1')">Feedback speichern</button>
+    <div class="fb-sent" id="fb-le1-sent">✓ Gespeichert – danke!</div>
+  </div>
+  <div class="export-bar"><button class="btn-export" onclick="exportHTML()">⬇ HTML mit meinen Lösungen speichern</button></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- LE 2: SOZIALE MARKTWIRTSCHAFT                                     -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="le-panel" id="le2">
+  <div class="le-header">
+    <div class="le-label">Lerneinheit 2 · 90 Min</div>
+    <h2>⚖️ Die Soziale Marktwirtschaft</h2>
+    <div class="le-timeplan">⏱ Zeitplan:
+• Einstieg / Ankommen:              5 Min
+• 2.1 Wirtschaftsordnungen:        25 Min  (Aufgabe a–c · Material · Lösung)
+• 2.2 Merkmale Soz. Marktwirtschaft: 25 Min  (Aufgabe a–c · Material · Lösung)
+• Quiz Lernkontrolle:               5 Min
+• Sicherung / Abschluss:           10 Min
+• Puffer:                          20 Min  ──  Gesamt: 90 Min ✓</div>
+  </div>
+
+  <!-- 2.1 -->
+  <div class="topic-card">
+    <div class="topic-head"><span class="topic-num">2.1</span><h3>Drei Wirtschaftsordnungen im Vergleich</h3></div>
+    <div class="topic-body">
+      <div class="aufgabe-box">
+        <div class="aufg-label">🎯 Deine Aufgabe – Partnerarbeit</div>
+        <p>Stell dir vor: Zwei Länder existieren – im einen darf jeder alles kaufen und verkaufen, was er will, ohne Regeln. Im anderen entscheidet eine Behörde, wer was bekommt. Was wäre besser? Und was hat Deutschland damit zu tun?</p>
+        <ol style="margin:0.7rem 0 0 1.2rem;font-size:0.97rem;line-height:1.9;">
+          <li><strong>a) Vergleiche</strong> freie Marktwirtschaft und Planwirtschaft anhand der vier Merkmale: Preisbildung, Entscheidungsfreiheit, soziale Absicherung, wirtschaftliche Effizienz. Nutze das Schaubild.</li>
+          <li><strong>b) Erkläre</strong> in eigenen Worten, warum die Soziale Marktwirtschaft als „Dritter Weg" zwischen den beiden Extremen gilt. Was übernimmt sie von welchem System?</li>
+          <li><strong>c) Beurteile:</strong> Ein Unternehmer sagt: „Der Staat soll sich aus der Wirtschaft raushalten!" Ein Gewerkschafter antwortet: „Ohne Staatsregeln werden Schwächere ausgebeutet!" Welcher Position stimmst du (mit Begründung) eher zu?</li>
+        </ol>
+        <div class="meta-row">
+          <span class="meta-tag">⏱ 25 Min</span>
+          <span class="meta-tag gruen">👥 Partnerarbeit</span>
+          <span class="meta-tag orange">Niveau M · BP 3.1.3</span>
+        </div>
+      </div>
+      <div class="timer-row">
+        <span class="timer-display" id="le2-t1-display">25:00</span>
+        <button class="btn btn-start" id="le2-t1-btn" onclick="toggleTimer('le2-t1',1500)">▶ Starten</button>
+        <span class="progress-hint" id="le2-t1-prog">Musterlösung entsperrt bei 60 % (≈ 15:00 Min)</span>
+      </div>
+      <div class="answer-block">
+        <label class="answer-label" for="answer-le2-t1">✏️ Meine Antworten (a / b / c)</label>
+        <textarea id="answer-le2-t1" class="answer-field" rows="8" placeholder="a) Vergleich: Preisbildung – Freie MW: … Planwirtschaft: …&#10;b) Dritter Weg: …&#10;c) Meine Position: …"></textarea>
+        <span id="answer-le2-t1-status" class="answer-status"></span>
+      </div>
+      <div class="material-section">
+        <button class="section-toggle" onclick="toggleSection('mat-le2-t1')">📚 Informationsmaterial öffnen <span class="arrow">▼</span></button>
+        <div class="section-content" id="mat-le2-t1">
+          <div class="infotext">
+            <h4>📋 Was ist eine Wirtschaftsordnung?</h4>
+            <p>Eine <strong>Wirtschaftsordnung</strong> legt die Spielregeln einer Volkswirtschaft fest: Wer trifft Entscheidungen über Produktion, Preise und Verteilung? Wer darf Eigentum besitzen? Wie viel Freiheit haben Einzelpersonen und Unternehmen? Historisch haben sich drei grundlegende Modelle herausgebildet.</p>
+
+            <h4>1️⃣ Freie (liberale) Marktwirtschaft</h4>
+            <p>Das Grundprinzip: <strong>So wenig Staat wie möglich.</strong> Preise entstehen durch freies Spiel von Angebot und Nachfrage. Unternehmen dürfen produzieren, was sie wollen – und verlangen, was sie können. Jeder Bürger entscheidet selbst über Kauf, Verkauf und Arbeit.</p>
+            <ul>
+              <li><em>Vorteil:</em> Hohe Effizienz, Innovation, Wettbewerb treibt Qualität und günstige Preise</li>
+              <li><em>Nachteil:</em> Starke soziale Ungleichheit – wer krank, alt oder arm ist, hat keinen Anspruch auf Hilfe. „Survival of the fittest" in der Wirtschaft.</li>
+              <li><em>Historisches Beispiel:</em> Frühkapitalismus (19. Jh.) – Kinderarbeit, 16-Stunden-Tage, kein Urlaubsanspruch</li>
+            </ul>
+
+            <h4>2️⃣ Zentralverwaltungswirtschaft (Planwirtschaft)</h4>
+            <p>Das Gegenteil: <strong>Der Staat plant alles zentral.</strong> Eine Behörde legt fest, was produziert wird, zu welchem Preis und wer was bekommt. Kein privates Unternehmertum, kein freier Markt.</p>
+            <ul>
+              <li><em>Vorteil:</em> Soziale Gleichheit – Grundversorgung ist für alle garantiert</li>
+              <li><em>Nachteil:</em> Massive Ineffizienz – niemand hat Anreiz, innovativ zu sein. Chronische Mangelwirtschaft. Staatliche Bürokratie entscheidet falsch.</li>
+              <li><em>Historisches Beispiel:</em> Sowjetunion, DDR (Schlangen vor leeren Supermärkten), Nordkorea heute</li>
+            </ul>
+
+            <h4>3️⃣ Soziale Marktwirtschaft – Der „Dritte Weg"</h4>
+            <p>Entwickelt nach dem Zweiten Weltkrieg in Westdeutschland von <strong>Alfred Müller-Armack</strong> (Idee) und <strong>Ludwig Erhard</strong> (Umsetzung als Wirtschaftsminister). Die Kernidee: <span class="highlight">Markt so frei wie möglich – Staat so stark wie nötig.</span></p>
+            <ul>
+              <li>Von der freien Marktwirtschaft übernommen: Privateigentum, Wettbewerbsfreiheit, freie Preisbildung</li>
+              <li>Vom Sozialstaat übernommen: Sozialversicherungen, Schutz vor Armut, Mindeststandards für Arbeitnehmer</li>
+              <li>Neu hinzugefügt: Kartellrecht (verhindert Monopole), Verbraucherschutz, Umweltgesetze</li>
+            </ul>
+
+            <figure>
+              <div class="svg-wrap">
+                <svg width="100%" viewBox="0 0 520 220" xmlns="http://www.w3.org/2000/svg" role="img">
+                  <title>Vergleich der drei Wirtschaftsordnungen</title>
+                  <rect width="520" height="220" fill="#f8fafc" rx="8"/>
+                  <text x="260" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b" font-family="Inter,sans-serif">Drei Wirtschaftsordnungen im Vergleich</text>
+                  <!-- Freie MW -->
+                  <rect x="10" y="32" width="155" height="175" rx="10" fill="#fee2e2" stroke="#f87171" stroke-width="1.5"/>
+                  <text x="88" y="55" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b" font-family="Inter,sans-serif">Freie Marktwirtschaft</text>
+                  <text x="88" y="72" text-anchor="middle" font-size="10" fill="#7f1d1d" font-family="Inter,sans-serif">Preisbildung: Markt</text>
+                  <text x="88" y="88" text-anchor="middle" font-size="10" fill="#7f1d1d" font-family="Inter,sans-serif">Staat: kaum Eingriff</text>
+                  <text x="88" y="104" text-anchor="middle" font-size="10" fill="#7f1d1d" font-family="Inter,sans-serif">Soziales: kein Schutz</text>
+                  <text x="88" y="120" text-anchor="middle" font-size="10" fill="#7f1d1d" font-family="Inter,sans-serif">Effizienz: sehr hoch</text>
+                  <text x="88" y="136" text-anchor="middle" font-size="10" fill="#7f1d1d" font-family="Inter,sans-serif">Ungleichheit: sehr hoch</text>
+                  <text x="88" y="185" text-anchor="middle" font-size="22" font-family="serif">🏪</text>
+                  <!-- Soz. MW -->
+                  <rect x="183" y="32" width="154" height="175" rx="10" fill="#d1fae5" stroke="#34d399" stroke-width="2.5"/>
+                  <text x="260" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46" font-family="Inter,sans-serif">Soziale</text>
+                  <text x="260" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46" font-family="Inter,sans-serif">Marktwirtschaft 🇩🇪</text>
+                  <text x="260" y="84" text-anchor="middle" font-size="10" fill="#065f46" font-family="Inter,sans-serif">Preisbildung: Markt</text>
+                  <text x="260" y="100" text-anchor="middle" font-size="10" fill="#065f46" font-family="Inter,sans-serif">Staat: Rahmensetzung</text>
+                  <text x="260" y="116" text-anchor="middle" font-size="10" fill="#065f46" font-family="Inter,sans-serif">Soziales: Versicherungen</text>
+                  <text x="260" y="132" text-anchor="middle" font-size="10" fill="#065f46" font-family="Inter,sans-serif">Effizienz: hoch</text>
+                  <text x="260" y="148" text-anchor="middle" font-size="10" fill="#065f46" font-family="Inter,sans-serif">Ungleichheit: gemäßigt</text>
+                  <text x="260" y="185" text-anchor="middle" font-size="22" font-family="serif">⚖️</text>
+                  <!-- Planwirtschaft -->
+                  <rect x="355" y="32" width="155" height="175" rx="10" fill="#e0e7ff" stroke="#818cf8" stroke-width="1.5"/>
+                  <text x="432" y="55" text-anchor="middle" font-size="12" font-weight="700" fill="#3730a3" font-family="Inter,sans-serif">Planwirtschaft</text>
+                  <text x="432" y="72" text-anchor="middle" font-size="10" fill="#3730a3" font-family="Inter,sans-serif">Preisbildung: Staat</text>
+                  <text x="432" y="88" text-anchor="middle" font-size="10" fill="#3730a3" font-family="Inter,sans-serif">Staat: alles zentral</text>
+                  <text x="432" y="104" text-anchor="middle" font-size="10" fill="#3730a3" font-family="Inter,sans-serif">Soziales: garantiert</text>
+                  <text x="432" y="120" text-anchor="middle" font-size="10" fill="#3730a3" font-family="Inter,sans-serif">Effizienz: sehr niedrig</text>
+                  <text x="432" y="136" text-anchor="middle" font-size="10" fill="#3730a3" font-family="Inter,sans-serif">Ungleichheit: gering</text>
+                  <text x="432" y="185" text-anchor="middle" font-size="22" font-family="serif">🏛️</text>
+                  <text x="260" y="215" text-anchor="middle" font-size="9" fill="#94a3b8" font-family="Inter,sans-serif">Inline-SVG · eigene Darstellung · gemeinfrei</text>
+                </svg>
+              </div>
+              <figcaption>Vergleich der drei Wirtschaftsordnungen nach vier Merkmalen · Inline-SVG, eigene Darstellung</figcaption>
+            </figure>
+            <p class="img-task">🔍 Aufgabe a bezieht sich auf dieses Schaubild: Vergleiche die Spalten Zeile für Zeile. Welches System gewinnt bei Effizienz? Welches bei sozialem Schutz? Warum ist die Soziale Marktwirtschaft hervorgehoben?</p>
+
+            <a class="video-link" href="https://www.youtube.com/watch?v=lPEJ0NcKoGE" target="_blank" rel="noopener">
+              <span class="video-icon">▶️</span>
+              <span class="video-info">
+                <strong>Soziale Marktwirtschaft einfach erklärt (explainity® · 4:01 Min)</strong>
+                <span class="vid-meta">YouTube · explainity GmbH · kostenlos für privaten Gebrauch</span>
+              </span>
+            </a>
+            <p class="video-task">🔍 Welchen Vergleich (Metapher) nutzt das Video, um die Soziale Marktwirtschaft zu erklären? Wie beschreibt es die Rolle des Staates?</p>
+          </div>
+        </div>
+      </div>
+      <div class="loesung-locked" id="lock-le2-t1">🔒 Musterlösung entsperrt nach 60 % der Timer-Zeit.</div>
+      <div class="loesung-box" id="loesung-le2-t1">
+        <div class="loesung-label">✅ Musterlösung</div>
+        <p><strong>a) Vergleich:</strong></p>
+        <ul>
+          <li>Preisbildung: Freie MW → Markt (Angebot/Nachfrage); Planwirtschaft → staatliche Behörde</li>
+          <li>Entscheidungsfreiheit: Freie MW → maximal; Planwirtschaft → minimal</li>
+          <li>Soziale Absicherung: Freie MW → keine; Planwirtschaft → staatlich garantiert (aber einheitlich niedrig)</li>
+          <li>Effizienz: Freie MW → sehr hoch (Wettbewerb); Planwirtschaft → sehr niedrig (kein Anreiz)</li>
+        </ul>
+        <p style="margin-top:0.5rem"><strong>b) Dritter Weg:</strong> Die Soziale Marktwirtschaft übernimmt von der freien MW: freie Preisbildung, Privateigentum, Wettbewerb. Vom Sozialstaat übernimmt sie: Sozialversicherungen, Schutz vor Armut, Mindestlohn. Neu: staatliche Rahmengesetze (z. B. Kartellrecht) verhindern Machtmissbrauch.</p>
+        <p style="margin-top:0.5rem"><strong>c) Diskussion:</strong> Beide haben recht – ein reiner Markt ohne Regeln führt zu Monopolen und Ausbeutung (z. B. Kinderarbeit im 19. Jh.). Ein Staat der alles regelt führt zu Ineffizienz und Mangelwirtschaft (DDR). Die Soziale Marktwirtschaft versucht die Balance. Eigene begründete Position ist hier gefragt.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2.2 -->
+  <div class="topic-card">
+    <div class="topic-head"><span class="topic-num">2.2</span><h3>Merkmale der Sozialen Marktwirtschaft in Deutschland</h3></div>
+    <div class="topic-body">
+      <div class="aufgabe-box">
+        <div class="aufg-label">🎯 Deine Aufgabe – Einzelarbeit &amp; Diskussion</div>
+        <p>Deutschland gilt als Musterbeispiel der Sozialen Marktwirtschaft. Aber ist sie wirklich so sozial und so marktwirtschaftlich, wie behauptet? Untersuche das!</p>
+        <ol style="margin:0.7rem 0 0 1.2rem;font-size:0.97rem;line-height:1.9;">
+          <li><strong>a) Nenne und erkläre</strong> vier konkrete Merkmale der Sozialen Marktwirtschaft in Deutschland. Gib jeweils ein konkretes Beispiel aus dem Alltag.</li>
+          <li><strong>b) Erkläre</strong> den historischen Hintergrund: Was war Ludwig Erhards Leistung, und warum nennt man die 1950er-Jahre das „Wirtschaftswunder"?</li>
+          <li><strong>c) Beurteile:</strong> Wie „sozial" ist die Soziale Marktwirtschaft tatsächlich? Nenne je ein Argument dafür und eines dagegen. Formuliere dann einen Satz, der deine eigene Einschätzung zusammenfasst.</li>
+        </ol>
+        <div class="meta-row">
+          <span class="meta-tag">⏱ 25 Min</span>
+          <span class="meta-tag gruen">💬 Einzel + Diskussion</span>
+          <span class="meta-tag orange">Niveau M · BP 3.1.3</span>
+        </div>
+      </div>
+      <div class="timer-row">
+        <span class="timer-display" id="le2-t2-display">25:00</span>
+        <button class="btn btn-start" id="le2-t2-btn" onclick="toggleTimer('le2-t2',1500)">▶ Starten</button>
+        <span class="progress-hint" id="le2-t2-prog">Musterlösung entsperrt bei 60 % (≈ 15:00 Min)</span>
+      </div>
+      <div class="answer-block">
+        <label class="answer-label" for="answer-le2-t2">✏️ Meine Antworten (a / b / c)</label>
+        <textarea id="answer-le2-t2" class="answer-field" rows="8" placeholder="a) Merkmal 1: … Beispiel: …&#10;   Merkmal 2: … Beispiel: …&#10;b) Ludwig Erhard: …&#10;c) Dafür: … Dagegen: … Meine Einschätzung: …"></textarea>
+        <span id="answer-le2-t2-status" class="answer-status"></span>
+      </div>
+      <div class="material-section">
+        <button class="section-toggle" onclick="toggleSection('mat-le2-t2')">📚 Informationsmaterial öffnen <span class="arrow">▼</span></button>
+        <div class="section-content" id="mat-le2-t2">
+          <div class="infotext">
+            <h4>🔑 Kernmerkmale der Sozialen Marktwirtschaft in Deutschland</h4>
+
+            <p><strong>1. Freier Wettbewerb mit staatlicher Aufsicht</strong><br>
+            Unternehmen dürfen frei konkurrieren – das senkt Preise und fördert Innovation. Gleichzeitig verhindert das <em>Bundeskartellamt</em> Monopole und Preisabsprachen. Beispiel: Als Amazon verdächtig war, Händler zu benachteiligen, ermittelte das Kartellamt.</p>
+
+            <p style="margin-top:0.7rem"><strong>2. Privateigentum und Vertragsfreiheit</strong><br>
+            Jeder darf Eigentum besitzen und Verträge frei abschließen. Das schafft Anreize für Investitionen und unternehmerisches Handeln. Einschränkung: Das Grundgesetz schreibt vor, dass Eigentum auch dem Gemeinwohl dienen soll (Art. 14 GG).</p>
+
+            <p style="margin-top:0.7rem"><strong>3. Soziale Sicherungssysteme</strong><br>
+            Deutschland hat ein umfassendes Netz sozialer Absicherung:</p>
+            <ul>
+              <li><em>Krankenversicherung:</em> Jeder hat Anspruch auf medizinische Versorgung unabhängig vom Einkommen</li>
+              <li><em>Rentenversicherung:</em> Arbeitnehmer und Arbeitgeber zahlen gemeinsam ein, im Alter gibt es Rente</li>
+              <li><em>Arbeitslosenversicherung:</em> Bei Jobverlust gibt es Arbeitslosengeld für typisch 12–24 Monate</li>
+              <li><em>Pflegeversicherung:</em> Finanziert Pflegeleistungen im Alter oder bei Behinderung</li>
+              <li><em>Bürgergeld:</em> Grundsicherung für Langzeitarbeitslose</li>
+            </ul>
+
+            <p style="margin-top:0.7rem"><strong>4. Mindestlohn und Arbeitnehmerrechte</strong><br>
+            Seit 2015 gibt es in Deutschland einen gesetzlichen Mindestlohn (2024: 12,41 €/Std.). Außerdem: Urlaubsanspruch (mind. 20 Tage), Kündigungsschutz, Mutterschutz, Mitbestimmungsrecht der Arbeitnehmer im Betrieb (Betriebsrat).</p>
+
+            <p style="margin-top:0.7rem"><strong>5. Staatsausgaben und Umverteilung</strong><br>
+            Der Staat gibt jährlich über 1,7 Billionen Euro aus – für Soziales, Bildung, Infrastruktur, Sicherheit. Durch progressive Einkommensteuer (höheres Einkommen → höherer Steuersatz) wird Einkommen umverteilt.</p>
+
+            <h4>📖 Ludwig Erhard und das „Wirtschaftswunder"</h4>
+            <p>Nach dem Zweiten Weltkrieg lag Deutschland in Trümmern. Der Wirtschaftsminister <strong>Ludwig Erhard</strong> wagte 1948 ein Experiment: Er hob weitgehend die Preisbindungen der Nachkriegszeit auf und setzte auf die Kräfte des freien Marktes – ergänzt durch ein soziales Netz. Das Ergebnis war atemberaubend: In den 1950er und 1960er Jahren wuchs die deutsche Wirtschaft jährlich um 6–8 %. Das BIP verdreifachte sich. Vollbeschäftigung, steigende Löhne, Wohlstand für breite Bevölkerungsschichten – das „Wirtschaftswunder" war geboren.</p>
+            <p style="margin-top:0.5rem">Erhards Credo: <span class="highlight">„Wohlstand für alle"</span> – Titel seines berühmten Buches von 1957. Wirtschaftliches Wachstum soll nicht nur wenigen nützen, sondern der gesamten Gesellschaft.</p>
+
+            <h4>⚠️ Kritik: Wie sozial ist die Soziale Marktwirtschaft wirklich?</h4>
+            <p><strong>Argumente dafür (sozial):</strong> Alle Bürger sind krankenversichert; niemand muss bei Arbeitslosigkeit verhungern; Bildung ist kostenlos; gesetzlicher Mindestlohn schützt Geringverdiener.</p>
+            <p style="margin-top:0.5rem"><strong>Argumente dagegen:</strong> Einkommens- und Vermögensungleichheit wächst seit Jahren (das reichste 1 % besitzt ca. 35 % des Vermögens in Deutschland); Altersarmut trotz jahrzehntelanger Arbeit; Bildungschancen hängen stark von der Herkunft ab; Hartz-IV-Reform hat soziale Sicherheit geschwächt.</p>
+          </div>
+        </div>
+      </div>
+      <div class="loesung-locked" id="lock-le2-t2">🔒 Musterlösung entsperrt nach 60 %.</div>
+      <div class="loesung-box" id="loesung-le2-t2">
+        <div class="loesung-label">✅ Musterlösung</div>
+        <p><strong>a) Vier Merkmale (Auswahl):</strong></p>
+        <ul>
+          <li>Freier Wettbewerb: Unternehmen konkurrieren → günstigere Preise für Verbraucher (z. B. Mobilfunktarife)</li>
+          <li>Sozialversicherung: Jeder ist krankenversichert → kein Mensch bleibt ohne Behandlung (z. B. Kassenarzt)</li>
+          <li>Mindestlohn: Schutz vor Lohndumping (z. B. Reinigungskraft erhält mind. 12,41 €/Std.)</li>
+          <li>Kartellrecht: Bundeskartellamt verhindert Monopole (z. B. Verfahren gegen Energiekonzerne)</li>
+        </ul>
+        <p style="margin-top:0.5rem"><strong>b) Ludwig Erhard / Wirtschaftswunder:</strong> Erhard hob 1948 Preisbindungen auf, setzte auf Marktkräfte + soziales Netz → Wirtschaft wuchs 6–8 % jährlich → Vollbeschäftigung, Wohlstand für alle; Motto: „Wohlstand für alle" (1957).</p>
+        <p style="margin-top:0.5rem"><strong>c) Beurteilung:</strong> Dafür: Kein EU-Land hat so umfassende Sozialversicherungen; Dagegen: Trotzdem wächst Ungleichheit, Altersarmut steigt. Mögliche eigene Einschätzung: „Die Soziale Marktwirtschaft ist ein gutes System, das aber ständig weiterentwickelt werden muss."</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz LE2 -->
+  <div class="quiz-section" id="quiz-le2">
+    <div class="quiz-locked-msg" id="quiz-le2-lock">🔒 Quiz entsperrt nach Ablauf beider Timer.<div class="quiz-progress" id="quiz-le2-prog">Timer abgeschlossen: 0 / 2</div></div>
+    <div id="quiz-le2-content" style="display:none">
+      <h4 style="margin-bottom:0.8rem;font-size:1rem;">🧠 Lernkontrolle (5 Min)</h4>
+      <div class="quiz-card">
+        <div class="quiz-q">1. Was ist das zentrale Grundprinzip der Sozialen Marktwirtschaft?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz('le2','q1',this,false,'le2-1-hint')">Staat plant alles, Bürger führen aus</button>
+          <button class="quiz-opt" onclick="checkQuiz('le2','q1',this,true,'le2-1-hint')">Markt so frei wie möglich – Staat so stark wie nötig</button>
+          <button class="quiz-opt" onclick="checkQuiz('le2','q1',this,false,'le2-1-hint')">Kein Staat, maximale Marktfreiheit</button>
+          <button class="quiz-opt" onclick="checkQuiz('le2','q1',this,false,'le2-1-hint')">Gleiches Einkommen für alle</button>
+        </div>
+        <div id="le2-1-hint" class="quiz-hint" style="display:none"></div>
+      </div>
+      <div class="quiz-card">
+        <div class="quiz-q">2. Was ist KEIN Merkmal der Sozialen Marktwirtschaft in Deutschland?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz('le2','q2',this,false,'le2-2-hint')">Gesetzlicher Mindestlohn</button>
+          <button class="quiz-opt" onclick="checkQuiz('le2','q2',this,false,'le2-2-hint')">Gesetzliche Krankenversicherung</button>
+          <button class="quiz-opt" onclick="checkQuiz('le2','q2',this,true,'le2-2-hint')">Staatliche Festlegung aller Güterpreise</button>
+          <button class="quiz-opt" onclick="checkQuiz('le2','q2',this,false,'le2-2-hint')">Kartellrecht gegen Monopole</button>
+        </div>
+        <div id="le2-2-hint" class="quiz-hint" style="display:none"></div>
+      </div>
+      <div id="quiz-le2-result" class="quiz-result" style="display:none"></div>
+    </div>
+  </div>
+
+  <div class="feedback-section">
+    <h4>💬 Feedback zur Lerneinheit 2 <span style="font-weight:400;color:var(--muted);font-size:0.85rem;">(freiwillig)</span></h4>
+    <div class="fb-row"><span class="fb-label">Wie gut hast du den Stoff verstanden?</span><div class="fb-stars" id="fb-le2-verstehen" data-key="le2-verstehen"></div></div>
+    <div class="fb-row"><span class="fb-label">Wie schwierig war die Einheit?</span><div class="fb-stars" id="fb-le2-schwierigkeit" data-key="le2-schwierigkeit"></div></div>
+    <div class="fb-row"><span class="fb-label">Das Wichtigste für mich war … *</span><textarea class="fb-text" id="fb-le2-wichtigstes" placeholder="Schreibe in 1–2 Sätzen …"></textarea></div>
+    <button class="btn-feedback" onclick="saveFeedback('le2')">Feedback speichern</button>
+    <div class="fb-sent" id="fb-le2-sent">✓ Gespeichert!</div>
+  </div>
+  <div class="export-bar"><button class="btn-export" onclick="exportHTML()">⬇ HTML mit meinen Lösungen speichern</button></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- LE 3: MARKT UND PREISBILDUNG                                      -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="le-panel" id="le3">
+  <div class="le-header">
+    <div class="le-label">Lerneinheit 3 · 90 Min</div>
+    <h2>📈 Markt und Preisbildung</h2>
+    <div class="le-timeplan">⏱ Zeitplan:
+• Einstieg / Ankommen:         5 Min
+• 3.1 Angebot &amp; Nachfrage:    25 Min  (Aufgabe a–c · Material · Lösung)
+• 3.2 Staatliche Eingriffe:    25 Min  (Aufgabe a–c · Material · Lösung)
+• Quiz Lernkontrolle:           5 Min
+• Sicherung / Abschluss:      10 Min
+• Puffer:                      20 Min  ──  Gesamt: 90 Min ✓</div>
+  </div>
+
+  <!-- 3.1 -->
+  <div class="topic-card">
+    <div class="topic-head"><span class="topic-num">3.1</span><h3>Angebot, Nachfrage und der Marktpreis</h3></div>
+    <div class="topic-body">
+      <div class="aufgabe-box">
+        <div class="aufg-label">🎯 Deine Aufgabe – Einzelarbeit</div>
+        <p>Schon mal gewundert, warum Erdbeerpreise im Winter fünfmal so hoch sind wie im Juni? Oder warum Konzerttickets für beliebte Bands innerhalb von Minuten ausverkauft und danach bei eBay dreimal teurer sind? Dahinter steckt ein einfaches Prinzip – das Marktmodell!</p>
+        <ol style="margin:0.7rem 0 0 1.2rem;font-size:0.97rem;line-height:1.9;">
+          <li><strong>a) Erkläre</strong> mithilfe des Diagramms, wie ein Gleichgewichtspreis entsteht. Beschreibe dabei, was die Angebots- und die Nachfragekurve jeweils aussagen.</li>
+          <li><strong>b) Wende das Modell an:</strong> Beschreibe für jedes Szenario, was mit Preis und Menge passiert: (1) Ein Musikstar kündigt ein Konzert an → Tickets sind begrenzt. (2) Viele neue Bäckereien eröffnen in einer Stadt. (3) Eine Dürre vernichtet die halbe Getreideernte.</li>
+          <li><strong>c) Erkläre</strong> den Unterschied zwischen einem <em>Anbietermarkt</em> (Verkäufer hat die Macht) und einem <em>Nachfragermarkt</em> (Käufer hat die Macht). Gib je ein reales Beispiel.</li>
+        </ol>
+        <div class="meta-row">
+          <span class="meta-tag">⏱ 25 Min</span>
+          <span class="meta-tag gruen">👤 Einzelarbeit</span>
+          <span class="meta-tag orange">Niveau M · BP 3.1.1</span>
+        </div>
+      </div>
+      <div class="timer-row">
+        <span class="timer-display" id="le3-t1-display">25:00</span>
+        <button class="btn btn-start" id="le3-t1-btn" onclick="toggleTimer('le3-t1',1500)">▶ Starten</button>
+        <span class="progress-hint" id="le3-t1-prog">Musterlösung entsperrt bei 60 %</span>
+      </div>
+      <div class="answer-block">
+        <label class="answer-label" for="answer-le3-t1">✏️ Meine Antworten (a / b / c)</label>
+        <textarea id="answer-le3-t1" class="answer-field" rows="8" placeholder="a) Gleichgewichtspreis: …&#10;b) Szenario 1: … Szenario 2: … Szenario 3: …&#10;c) Anbietermarkt: … Nachfragermarkt: …"></textarea>
+        <span id="answer-le3-t1-status" class="answer-status"></span>
+      </div>
+      <div class="material-section">
+        <button class="section-toggle" onclick="toggleSection('mat-le3-t1')">📚 Informationsmaterial öffnen <span class="arrow">▼</span></button>
+        <div class="section-content" id="mat-le3-t1">
+          <div class="infotext">
+            <h4>🏪 Was ist ein Markt?</h4>
+            <p>Ein <strong>Markt</strong> ist jeder Ort – real (z. B. Wochenmarkt) oder virtuell (z. B. Amazon) – an dem <strong>Anbieter</strong> (wollen verkaufen) und <strong>Nachfrager</strong> (wollen kaufen) aufeinandertreffen. Der Preis ist das zentrale Signal, das beide Seiten koordiniert.</p>
+
+            <h4>📉 Die Nachfragekurve</h4>
+            <p>Die Nachfragekurve zeigt: Je <strong>höher der Preis</strong>, desto <strong>weniger</strong> kaufen Verbraucher eines Gutes. Warum? Weil bei höheren Preisen mehr Menschen auf das Gut verzichten oder Alternativen wählen. Deshalb verläuft die Nachfragekurve von links oben nach rechts unten (<em>fallend</em>).</p>
+            <p style="margin-top:0.4rem">Ausnahme: „Giffen-Güter" – sehr minderwertige Güter, bei denen arme Menschen bei Preissteigerungen sogar mehr kaufen (weil sie auf teurere Alternativen nicht mehr zurückgreifen können). Selten, aber real.</p>
+
+            <h4>📈 Die Angebotskurve</h4>
+            <p>Die Angebotskurve zeigt: Je <strong>höher der Preis</strong>, desto <strong>mehr</strong> wollen Anbieter verkaufen. Warum? Weil höhere Preise höhere Gewinne bedeuten – und das lockt mehr Anbieter in den Markt. Die Angebotskurve verläuft von links unten nach rechts oben (<em>steigend</em>).</p>
+
+            <h4>⚖️ Der Gleichgewichtspreis</h4>
+            <p>Wo sich Angebots- und Nachfragekurve schneiden, liegt der <strong>Gleichgewichtspreis P*</strong> und die <strong>Gleichgewichtsmenge Q*</strong>. Bei diesem Preis gilt: Die Menge, die Anbieter verkaufen wollen, entspricht exakt der Menge, die Nachfrager kaufen wollen. Es gibt weder Überangebot noch Mangel.</p>
+            <ul>
+              <li><em>Preis über P*:</em> Überangebot → Anbieter müssen den Preis senken</li>
+              <li><em>Preis unter P*:</em> Mangel → Käufer bieten mehr und treiben den Preis hoch</li>
+            </ul>
+
+            <figure>
+              <div class="svg-wrap">
+                <svg width="100%" viewBox="0 0 440 290" xmlns="http://www.w3.org/2000/svg" role="img">
+                  <title>Marktmodell mit Angebots- und Nachfragekurve, Gleichgewichtspunkt und Verschiebungsbeispiel</title>
+                  <rect width="440" height="290" fill="#f8fafc" rx="8"/>
+                  <text x="220" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b" font-family="Inter,sans-serif">Marktmodell: Angebot &amp; Nachfrage</text>
+                  <!-- Achsen -->
+                  <line x1="55" y1="245" x2="410" y2="245" stroke="#475569" stroke-width="2"/>
+                  <line x1="55" y1="245" x2="55" y2="30" stroke="#475569" stroke-width="2"/>
+                  <text x="415" y="249" font-size="10" fill="#475569" font-family="Inter,sans-serif">Menge Q</text>
+                  <text x="30" y="40" font-size="10" fill="#475569" font-family="Inter,sans-serif">Preis P</text>
+                  <!-- Nachfragekurve N1 -->
+                  <line x1="75" y1="55" x2="380" y2="235" stroke="#ef4444" stroke-width="2.5"/>
+                  <text x="385" y="233" font-size="12" fill="#ef4444" font-family="Inter,sans-serif" font-weight="700">N</text>
+                  <!-- Angebotskurve A -->
+                  <line x1="75" y1="235" x2="380" y2="55" stroke="#1d4ed8" stroke-width="2.5"/>
+                  <text x="385" y="58" font-size="12" fill="#1d4ed8" font-family="Inter,sans-serif" font-weight="700">A</text>
+                  <!-- Gleichgewichtspunkt -->
+                  <circle cx="228" cy="145" r="7" fill="#10b981"/>
+                  <text x="240" y="138" font-size="10" fill="#065f46" font-family="Inter,sans-serif" font-weight="700">P* (Gleichgewicht)</text>
+                  <line x1="55" y1="145" x2="228" y2="145" stroke="#10b981" stroke-width="1.5" stroke-dasharray="5,3"/>
+                  <line x1="228" y1="145" x2="228" y2="245" stroke="#10b981" stroke-width="1.5" stroke-dasharray="5,3"/>
+                  <text x="44" y="149" text-anchor="end" font-size="10" fill="#065f46" font-family="Inter,sans-serif">P*</text>
+                  <text x="228" y="260" text-anchor="middle" font-size="10" fill="#065f46" font-family="Inter,sans-serif">Q*</text>
+                  <!-- Verschobene Nachfragekurve N2 (gestrichelt) -->
+                  <line x1="130" y1="55" x2="410" y2="210" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="7,4"/>
+                  <text x="405" y="207" font-size="10" fill="#ef4444" font-family="Inter,sans-serif">N₂ (höhere Nachfrage)</text>
+                  <!-- Neuer Gleichgewichtspunkt -->
+                  <circle cx="283" cy="118" r="5" fill="#f59e0b"/>
+                  <text x="293" y="113" font-size="9" fill="#92400e" font-family="Inter,sans-serif">P₂* (gestiegen!)</text>
+                  <text x="220" y="283" text-anchor="middle" font-size="9" fill="#94a3b8" font-family="Inter,sans-serif">Inline-SVG · eigene Darstellung · gemeinfrei</text>
+                </svg>
+              </div>
+              <figcaption>Marktmodell mit Gleichgewichtspreis (grün) und Verschiebung der Nachfragekurve (gestrichelt) · Inline-SVG</figcaption>
+            </figure>
+            <p class="img-task">🔍 Das Diagramm zeigt zwei Nachfragekurven (N und N₂). Was bedeutet die Verschiebung von N zu N₂? Wohin verschiebt sich der Gleichgewichtspunkt, und was passiert dabei mit dem Preis? Erkläre mithilfe eines der drei Szenarien aus Aufgabe b.</p>
+
+            <h4>🔄 Marktformen: Wer hat die Macht?</h4>
+            <p>Je nachdem, wie viele Anbieter und Nachfrager es gibt, entstehen unterschiedliche Marktmachtverhältnisse:</p>
+            <ul>
+              <li><strong>Vollkommener Wettbewerb:</strong> Viele Anbieter, viele Nachfrager → kein Einzelner hat Preismacht → Marktpreis gilt für alle (z. B. Weizenmarkt)</li>
+              <li><strong>Monopol:</strong> Nur ein Anbieter → dieser setzt den Preis selbst (z. B. früher Deutsche Bahn für bestimmte Strecken)</li>
+              <li><strong>Oligopol:</strong> Wenige große Anbieter dominieren (z. B. Smartphone-Markt: Apple, Samsung, Xiaomi)</li>
+              <li><strong>Monopson (Nachfragemonopol):</strong> Nur ein Käufer → dieser drückt die Preise (z. B. früher staatliche Rüstungsaufträge)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="loesung-locked" id="lock-le3-t1">🔒 Musterlösung entsperrt nach 60 %.</div>
+      <div class="loesung-box" id="loesung-le3-t1">
+        <div class="loesung-label">✅ Musterlösung</div>
+        <p><strong>a) Gleichgewichtspreis:</strong> Nachfragekurve fällt (je höher der Preis, desto weniger kaufen Verbraucher). Angebotskurve steigt (je höher der Preis, desto mehr wollen Anbieter verkaufen). Im Schnittpunkt P* entspricht Angebotsmenge = Nachfragemenge → kein Über- oder Unterangebot.</p>
+        <p style="margin-top:0.4rem"><strong>b) Szenarien:</strong></p>
+        <ul>
+          <li>Konzerttickets: Angebot konstant (Saalkapazität), Nachfrage steigt stark → Gleichgewichtspreis steigt → Weiterverkauf zu höheren Preisen (eBay-Effekt)</li>
+          <li>Mehr Bäckereien: Angebot steigt, Nachfrage konstant → Preis sinkt → Brot wird günstiger</li>
+          <li>Dürre/Getreide: Angebot sinkt, Nachfrage konstant → Preis steigt → Brot und Mehl werden teurer</li>
+        </ul>
+        <p style="margin-top:0.4rem"><strong>c) Marktmacht:</strong> Anbietermarkt: Wohnungsmarkt in München (wenige freie Wohnungen, viele Suchende) → Vermieter können hohe Preise verlangen. Nachfragermarkt: Massenwaren mit vielen Anbietern (z. B. Erdbeeren auf dem Wochenmarkt zur Saison) → Käufer können feilschen.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3.2 -->
+  <div class="topic-card">
+    <div class="topic-head"><span class="topic-num">3.2</span><h3>Wenn der Staat eingreift – Sinn und Grenzen</h3></div>
+    <div class="topic-body">
+      <div class="aufgabe-box">
+        <div class="aufg-label">🎯 Deine Aufgabe – Partnerarbeit</div>
+        <p>Ein freier Markt klingt gut – aber was ist mit Mieten, die Menschen aus Städten verdrängen? Mit Löhnen, die nicht zum Leben reichen? Oder mit Produkten, die die Umwelt zerstören? Manchmal muss der Staat eingreifen – aber wie?</p>
+        <ol style="margin:0.7rem 0 0 1.2rem;font-size:0.97rem;line-height:1.9;">
+          <li><strong>a) Erkläre</strong> je zwei staatliche Eingriffe aus Kategorie A (Preisuntergrenzen/-obergrenzen) und B (Steuern/Subventionen). Nenne jeweils Ziel, Gewinner und möglichen Verlierer.</li>
+          <li><strong>b) Analysiere</strong> das Phänomen „Marktversagen": Erkläre drei Ursachen, warum Märkte manchmal kein sinnvolles Ergebnis liefern, und warum der Staat dann eingreifen kann.</li>
+          <li><strong>c) Beurteile</strong> den folgenden Eingriff: Der Staat führt eine CO₂-Steuer auf Benzin ein. Beschreibe die Wirkung auf Verbraucher, Automobilhersteller und Umwelt. Ist dieser Eingriff sinnvoll? Begründe.</li>
+        </ol>
+        <div class="meta-row">
+          <span class="meta-tag">⏱ 25 Min</span>
+          <span class="meta-tag gruen">👥 Partnerarbeit</span>
+          <span class="meta-tag orange">Niveau M · BP 3.1.1 / 3.1.3</span>
+        </div>
+      </div>
+      <div class="timer-row">
+        <span class="timer-display" id="le3-t2-display">25:00</span>
+        <button class="btn btn-start" id="le3-t2-btn" onclick="toggleTimer('le3-t2',1500)">▶ Starten</button>
+        <span class="progress-hint" id="le3-t2-prog">Musterlösung entsperrt bei 60 %</span>
+      </div>
+      <div class="answer-block">
+        <label class="answer-label" for="answer-le3-t2">✏️ Meine Antworten (a / b / c)</label>
+        <textarea id="answer-le3-t2" class="answer-field" rows="9" placeholder="a) Preisuntergrenze z.B. Mindestlohn: Ziel … Gewinner … Verlierer …&#10;b) Marktversagen Ursache 1: … 2: … 3: …&#10;c) CO₂-Steuer: Wirkung … Beurteilung …"></textarea>
+        <span id="answer-le3-t2-status" class="answer-status"></span>
+      </div>
+      <div class="material-section">
+        <button class="section-toggle" onclick="toggleSection('mat-le3-t2')">📚 Informationsmaterial öffnen <span class="arrow">▼</span></button>
+        <div class="section-content" id="mat-le3-t2">
+          <div class="infotext">
+            <h4>🏛️ Warum greift der Staat in Märkte ein?</h4>
+            <p>Der freie Markt erzielt nicht immer gesellschaftlich wünschenswerte Ergebnisse. Ökonomen sprechen von <strong>„Marktversagen"</strong>, wenn Märkte ineffiziente oder ungerechte Ergebnisse produzieren. Dann ist staatliches Eingreifen gerechtfertigt.</p>
+
+            <h4>❌ Ursachen von Marktversagen</h4>
+            <ul>
+              <li><strong>Externe Effekte:</strong> Ein Unternehmen verschmutzt einen Fluss – die Kosten tragen Anwohner, Touristen, Steuerzahler, nicht das Unternehmen. Der Markt „rechnet" Umweltschäden nicht ein. → Lösung: Umweltsteuern, Auflagen.</li>
+              <li><strong>Öffentliche Güter:</strong> Güter, die niemand vom Genuss ausschließen kann und die sich nicht verbrauchen (z. B. Straßenlaternen, Landesverteidigung, öffentliche Parks). Kein privater Anbieter hat Interesse, sie bereitzustellen → Staat muss es tun.</li>
+              <li><strong>Informationsasymmetrie:</strong> Eine Seite weiß mehr als die andere. Beispiel: Gebrauchtwagenhändler weiß, ob das Auto Mängel hat – Käufer nicht. Ergebnis: Markt bricht zusammen (nur Schrottwagen werden gehandelt). → Lösung: Gesetzliche Informationspflichten, TÜV.</li>
+              <li><strong>Natürliche Monopole:</strong> Manche Güter können sinnvoll nur von einem Anbieter bereitgestellt werden (z. B. Stromnetz, Wasserversorgung). Ein Monopolist würde Preise willkürlich erhöhen → staatliche Regulierung oder Staatsbetrieb.</li>
+            </ul>
+
+            <h4>⚙️ Staatliche Instrumente im Überblick</h4>
+            <p><strong>A) Preiseingriffe</strong></p>
+            <ul>
+              <li><em>Mindestpreis (Preisuntergrenze):</em> Preis darf nicht unter diesen Wert fallen. <br>Beispiel: <strong>Mindestlohn (12,41 €/Std. 2024)</strong> → schützt Arbeitnehmer vor Lohndumping. Risiko: Unternehmen stellen weniger ein oder ersetzen Jobs durch Maschinen.</li>
+              <li><em>Höchstpreis (Preisobergrenze):</em> Preis darf nicht über diesen Wert steigen. <br>Beispiel: <strong>Mietpreisbremse</strong> in Städten wie Stuttgart → schützt Mieter vor Verdrängung. Risiko: Vermieter renovieren weniger, Wohnungsbau sinkt langfristig.</li>
+            </ul>
+            <p style="margin-top:0.7rem"><strong>B) Steuern und Subventionen</strong></p>
+            <ul>
+              <li><em>Lenkungssteuer:</em> Macht unerwünschtes Verhalten teurer. <br>Beispiel: <strong>CO₂-Steuer</strong> auf fossile Brennstoffe → verteuert Benzin, Gas, Kohle → Anreiz, auf erneuerbare Energien umzusteigen. Problem: Trifft einkommensschwache Haushalte stärker (sie geben größeren Anteil für Energie aus).</li>
+              <li><em>Subvention:</em> Staatliche Förderung, macht erwünschtes Verhalten billiger. <br>Beispiel: <strong>Förderung von Solaranlagen</strong> → senkt Investitionskosten → mehr Haushalte installieren Solar. Kosten: Steuergeld, evtl. Mitnahmeeffekte (reiche Hausbesitzer profitieren mehr).</li>
+              <li><em>Importzoll:</em> Steuer auf importierte Waren → macht ausländische Konkurrenz teurer → schützt heimische Industrie. Gefahr: Handelskonflikte, höhere Preise für Verbraucher.</li>
+            </ul>
+
+            <h4>🌡️ Die CO₂-Steuer als Beispiel</h4>
+            <p>Seit 2021 gibt es in Deutschland eine CO₂-Steuer (2024: 45 €/Tonne). Ein Liter Benzin enthält ca. 2,4 kg CO₂ → ca. 11 Cent CO₂-Steuer pro Liter. Ziel: Fossile Brennstoffe verteuern, um den Klimawandel zu bremsen. Die Einnahmen (ca. 7 Mrd. € jährlich) sollen für Klimaschutzmaßnahmen und Entlastungen einkommensschwacher Haushalte verwendet werden.</p>
+          </div>
+        </div>
+      </div>
+      <div class="loesung-locked" id="lock-le3-t2">🔒 Musterlösung entsperrt nach 60 %.</div>
+      <div class="loesung-box" id="loesung-le3-t2">
+        <div class="loesung-label">✅ Musterlösung</div>
+        <p><strong>a) Preiseingriffe:</strong> Mindestlohn (Untergrenze): Ziel = Schutz vor Armutslöhnen; Gewinner = Geringverdiener; möglicher Verlierer = Unternehmen mit hohen Lohnkosten. Mietpreisbremse (Obergrenze): Ziel = Schutz der Mieter; Gewinner = Mieter in teuren Städten; möglicher Verlierer = Vermieter, langfristig weniger Neubau.</p>
+        <p style="margin-top:0.4rem"><strong>b) Marktversagen:</strong> (1) Externe Effekte – Umweltverschmutzung wird nicht in den Marktpreis eingerechnet. (2) Öffentliche Güter – kein privater Anbieter stellt sie bereit (z. B. Straßen). (3) Informationsasymmetrie – Käufer weiß weniger als Verkäufer → TÜV-Pflicht als Lösung.</p>
+        <p style="margin-top:0.4rem"><strong>c) CO₂-Steuer:</strong> Verbraucher zahlen mehr für Benzin → Anreiz zu weniger Autofahren, Umstieg auf E-Autos/ÖPNV. Hersteller: Anreiz für E-Mobilität zu investieren. Umwelt: weniger CO₂-Emissionen langfristig. Beurteilung: Sinnvoll, weil externe Kosten (Klimaschäden) eingepreist werden – aber sozial abgefedert werden muss (Entlastung einkommensschwacher Haushalte nötig).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz LE3 -->
+  <div class="quiz-section" id="quiz-le3">
+    <div class="quiz-locked-msg" id="quiz-le3-lock">🔒 Quiz entsperrt nach Ablauf beider Timer.<div class="quiz-progress" id="quiz-le3-prog">Timer abgeschlossen: 0 / 2</div></div>
+    <div id="quiz-le3-content" style="display:none">
+      <h4 style="margin-bottom:0.8rem;font-size:1rem;">🧠 Lernkontrolle (5 Min)</h4>
+      <div class="quiz-card">
+        <div class="quiz-q">1. Was passiert mit dem Gleichgewichtspreis, wenn das Angebot eines Gutes sinkt (z. B. durch Missernten), die Nachfrage aber gleich bleibt?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz('le3','q1',this,false,'le3-1-hint')">Der Preis sinkt, weil weniger da ist</button>
+          <button class="quiz-opt" onclick="checkQuiz('le3','q1',this,true,'le3-1-hint')">Der Preis steigt, weil Nachfrage das knappe Angebot übersteigt</button>
+          <button class="quiz-opt" onclick="checkQuiz('le3','q1',this,false,'le3-1-hint')">Der Preis bleibt immer gleich</button>
+          <button class="quiz-opt" onclick="checkQuiz('le3','q1',this,false,'le3-1-hint')">Der Staat legt den Preis fest</button>
+        </div>
+        <div id="le3-1-hint" class="quiz-hint" style="display:none"></div>
+      </div>
+      <div class="quiz-card">
+        <div class="quiz-q">2. Was ist ein „externer Effekt" als Ursache von Marktversagen?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz('le3','q2',this,false,'le3-2-hint')">Ein Unternehmen aus dem Ausland tritt in den Markt ein</button>
+          <button class="quiz-opt" onclick="checkQuiz('le3','q2',this,false,'le3-2-hint')">Der Staat erhöht die Mehrwertsteuer</button>
+          <button class="quiz-opt" onclick="checkQuiz('le3','q2',this,true,'le3-2-hint')">Kosten oder Nutzen, die Dritte tragen, obwohl sie nicht am Markt beteiligt sind (z. B. Umweltschäden)</button>
+          <button class="quiz-opt" onclick="checkQuiz('le3','q2',this,false,'le3-2-hint')">Ein Anbieter verlässt den Markt</button>
+        </div>
+        <div id="le3-2-hint" class="quiz-hint" style="display:none"></div>
+      </div>
+      <div id="quiz-le3-result" class="quiz-result" style="display:none"></div>
+    </div>
+  </div>
+
+  <div class="feedback-section">
+    <h4>💬 Feedback zur Lerneinheit 3 <span style="font-weight:400;color:var(--muted);font-size:0.85rem;">(freiwillig)</span></h4>
+    <div class="fb-row"><span class="fb-label">Wie gut hast du den Stoff verstanden?</span><div class="fb-stars" id="fb-le3-verstehen" data-key="le3-verstehen"></div></div>
+    <div class="fb-row"><span class="fb-label">Wie schwierig war die Einheit?</span><div class="fb-stars" id="fb-le3-schwierigkeit" data-key="le3-schwierigkeit"></div></div>
+    <div class="fb-row"><span class="fb-label">Das Wichtigste für mich war … *</span><textarea class="fb-text" id="fb-le3-wichtigstes" placeholder="Schreibe in 1–2 Sätzen …"></textarea></div>
+    <button class="btn-feedback" onclick="saveFeedback('le3')">Feedback speichern</button>
+    <div class="fb-sent" id="fb-le3-sent">✓ Gespeichert!</div>
+  </div>
+  <div class="export-bar"><button class="btn-export" onclick="exportHTML()">⬇ HTML mit meinen Lösungen speichern</button></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- LE 4: KONJUNKTUR UND WIRTSCHAFTSPOLITIK                          -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="le-panel" id="le4">
+  <div class="le-header">
+    <div class="le-label">Lerneinheit 4 · 90 Min</div>
+    <h2>📊 Konjunktur und Wirtschaftspolitik</h2>
+    <div class="le-timeplan">⏱ Zeitplan:
+• Einstieg / Ankommen:          5 Min
+• 4.1 Konjunkturzyklus &amp; BIP:   25 Min  (Aufgabe a–c · Material · Lösung)
+• 4.2 Magisches Viereck:        25 Min  (Aufgabe a–c · Material · Lösung)
+• Quiz Lernkontrolle:            5 Min
+• Sicherung / Abschluss:       10 Min
+• Puffer:                       20 Min  ──  Gesamt: 90 Min ✓</div>
+  </div>
+
+  <!-- 4.1 -->
+  <div class="topic-card">
+    <div class="topic-head"><span class="topic-num">4.1</span><h3>Konjunkturzyklus, BIP und wirtschaftliche Schwankungen</h3></div>
+    <div class="topic-body">
+      <div class="aufgabe-box">
+        <div class="aufg-label">🎯 Deine Aufgabe – Einzelarbeit</div>
+        <p>2008/09 verloren weltweit Millionen Menschen ihren Job. 2021 brummte die Wirtschaft wieder. 2022 drohte wegen Energiekrise erneut eine Rezession. Das alles sind Spuren des Konjunkturzyklus – einem der wichtigsten Konzepte der Wirtschaft!</p>
+        <ol style="margin:0.7rem 0 0 1.2rem;font-size:0.97rem;line-height:1.9;">
+          <li><strong>a) Beschreibe</strong> die vier Phasen des Konjunkturzyklus. Erkläre für jede Phase: Wie entwickeln sich BIP, Beschäftigung und Konsum der Haushalte?</li>
+          <li><strong>b) Erkläre</strong>, was das BIP misst und warum es als Wohlstandsindikator <em>begrenzt</em> ist. Nenne zwei Dinge, die das BIP nicht erfasst, aber trotzdem wichtig für das Wohlbefinden der Menschen sind.</li>
+          <li><strong>c) Analysiere:</strong> Welche konkreten Maßnahmen kann der Staat ergreifen, um eine Rezession zu bekämpfen? Erkläre zwei Maßnahmen und beschreibe ihre Wirkung im Kreislauf.</li>
+        </ol>
+        <div class="meta-row">
+          <span class="meta-tag">⏱ 25 Min</span>
+          <span class="meta-tag gruen">👤 Einzelarbeit</span>
+          <span class="meta-tag orange">Niveau M · BP 3.1.3</span>
+        </div>
+      </div>
+      <div class="timer-row">
+        <span class="timer-display" id="le4-t1-display">25:00</span>
+        <button class="btn btn-start" id="le4-t1-btn" onclick="toggleTimer('le4-t1',1500)">▶ Starten</button>
+        <span class="progress-hint" id="le4-t1-prog">Musterlösung entsperrt bei 60 %</span>
+      </div>
+      <div class="answer-block">
+        <label class="answer-label" for="answer-le4-t1">✏️ Meine Antworten (a / b / c)</label>
+        <textarea id="answer-le4-t1" class="answer-field" rows="9" placeholder="a) Aufschwung: … Boom: … Rezession: … Depression: …&#10;b) BIP misst … nicht erfasst: …&#10;c) Maßnahme 1: … Wirkung: … Maßnahme 2: …"></textarea>
+        <span id="answer-le4-t1-status" class="answer-status"></span>
+      </div>
+      <div class="material-section">
+        <button class="section-toggle" onclick="toggleSection('mat-le4-t1')">📚 Informationsmaterial öffnen <span class="arrow">▼</span></button>
+        <div class="section-content" id="mat-le4-t1">
+          <div class="infotext">
+            <h4>📉📈 Was ist Konjunktur?</h4>
+            <p>„Konjunktur" bezeichnet die <strong>regelmäßigen Schwankungen der wirtschaftlichen Aktivität</strong> über Zeit. Kein Land wächst ununterbrochen – Aufschwünge wechseln sich mit Abschwüngen ab. Als Maßstab dient das <strong>Bruttoinlandsprodukt (BIP)</strong>.</p>
+
+            <h4>📐 Das Bruttoinlandsprodukt (BIP)</h4>
+            <p>Das BIP misst den <strong>Gesamtwert aller Güter und Dienstleistungen</strong>, die innerhalb eines Landes in einem Jahr produziert werden (abzüglich Vorleistungen). Es wird vierteljährlich vom Statistischen Bundesamt (Destatis) veröffentlicht.</p>
+            <ul>
+              <li>Deutschland BIP 2023: ca. <strong>4,1 Billionen €</strong></li>
+              <li>BIP pro Kopf (Wohlstandsmaßstab): ca. <strong>48.000 €</strong> pro Person</li>
+              <li>Wachstum 2023: <strong>−0,3 %</strong> (leichte Rezession)</li>
+            </ul>
+            <p style="margin-top:0.6rem"><strong>Grenzen des BIP:</strong> Das BIP zählt alles, was Geld kostet – auch „Schlechtes" wie Autoschäden nach Unfällen oder Rüstungsausgaben. Es ignoriert: unbezahlte Hausarbeit, Ehrenamt, Umweltzerstörung, Verteilungsgerechtigkeit, Lebensqualität jenseits von Konsum.</p>
+
+            <h4>🔄 Die vier Phasen des Konjunkturzyklus</h4>
+
+            <figure>
+              <div class="svg-wrap">
+                <svg width="100%" viewBox="0 0 520 230" xmlns="http://www.w3.org/2000/svg" role="img">
+                  <title>Konjunkturzyklus mit vier Phasen und Trendlinie</title>
+                  <rect width="520" height="230" fill="#f8fafc" rx="8"/>
+                  <text x="260" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b" font-family="Inter,sans-serif">Konjunkturzyklus (schematisch)</text>
+                  <line x1="35" y1="195" x2="500" y2="195" stroke="#475569" stroke-width="1.5"/>
+                  <line x1="35" y1="195" x2="35" y2="25" stroke="#475569" stroke-width="1.5"/>
+                  <text x="505" y="199" font-size="10" fill="#475569" font-family="Inter,sans-serif">Zeit →</text>
+                  <text x="37" y="24" font-size="10" fill="#475569" font-family="Inter,sans-serif">BIP ↑</text>
+                  <!-- Trendlinie -->
+                  <line x1="35" y1="155" x2="500" y2="90" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="6,3"/>
+                  <text x="490" y="83" font-size="9" fill="#94a3b8" font-family="Inter,sans-serif">Trend</text>
+                  <!-- Konjunkturkurve -->
+                  <path d="M 35 165 Q 90 150 135 90 Q 175 38 215 60 Q 255 82 295 158 Q 330 200 370 185 Q 410 168 455 108 Q 480 80 500 90" stroke="#1d4ed8" stroke-width="3" fill="none"/>
+                  <!-- Phasenfarb-Hintergründe -->
+                  <rect x="35" y="25" width="100" height="170" fill="#d1fae5" opacity="0.4" rx="4"/>
+                  <rect x="135" y="25" width="80" height="170" fill="#fef9c3" opacity="0.5" rx="4"/>
+                  <rect x="215" y="25" width="115" height="170" fill="#fee2e2" opacity="0.4" rx="4"/>
+                  <rect x="330" y="25" width="170" height="170" fill="#ede9fe" opacity="0.35" rx="4"/>
+                  <!-- Beschriftungen Phasen -->
+                  <text x="85" y="210" text-anchor="middle" font-size="10" fill="#065f46" font-weight="700" font-family="Inter,sans-serif">① Auf-</text>
+                  <text x="85" y="222" text-anchor="middle" font-size="10" fill="#065f46" font-weight="700" font-family="Inter,sans-serif">schwung</text>
+                  <text x="175" y="210" text-anchor="middle" font-size="10" fill="#92400e" font-weight="700" font-family="Inter,sans-serif">② Boom</text>
+                  <text x="175" y="222" text-anchor="middle" font-size="10" fill="#92400e" font-weight="700" font-family="Inter,sans-serif">(Hochkonj.)</text>
+                  <text x="272" y="210" text-anchor="middle" font-size="10" fill="#991b1b" font-weight="700" font-family="Inter,sans-serif">③ Rezes-</text>
+                  <text x="272" y="222" text-anchor="middle" font-size="10" fill="#991b1b" font-weight="700" font-family="Inter,sans-serif">sion</text>
+                  <text x="415" y="210" text-anchor="middle" font-size="10" fill="#4c1d95" font-weight="700" font-family="Inter,sans-serif">④ Depres-</text>
+                  <text x="415" y="222" text-anchor="middle" font-size="10" fill="#4c1d95" font-weight="700" font-family="Inter,sans-serif">sion / Erholung</text>
+                  <text x="260" y="228" text-anchor="middle" font-size="0" fill="#94a3b8" font-family="Inter,sans-serif">.</text>
+                </svg>
+              </div>
+              <figcaption>Schematischer Konjunkturzyklus mit Trendlinie und vier Phasen · Inline-SVG, eigene Darstellung</figcaption>
+            </figure>
+            <p class="img-task">🔍 Schau dir die farbigen Felder an: In welcher Phase ist das BIP am höchsten? In welcher am niedrigsten? Was passiert mit der Beschäftigung in den roten und lila Bereichen?</p>
+
+            <p style="margin-top:0.7rem"><strong>① Aufschwung (Expansion):</strong> Das BIP wächst, Unternehmen steigern Produktion, stellen mehr Menschen ein, Löhne steigen leicht, Konsumstimmung verbessert sich. Beispiel: Deutschland 2010 nach der Finanzkrise.</p>
+            <p style="margin-top:0.5rem"><strong>② Boom (Hochkonjunktur):</strong> Höchstpunkt – Produktionskapazitäten voll ausgelastet, (Fast-)Vollbeschäftigung, hohe Gewinne. Risiko: Inflation, weil Nachfrage das Angebot übersteigt. Beispiel: Deutschland 2018/19.</p>
+            <p style="margin-top:0.5rem"><strong>③ Rezession (Abschwung):</strong> Technisch: Zwei aufeinanderfolgende Quartale mit negativem BIP-Wachstum. Nachfrage bricht ein, Produktion wird reduziert, Entlassungen, Investitionen sinken, Stimmung trübt sich ein. Beispiel: Finanzkrise 2008/09, Corona 2020.</p>
+            <p style="margin-top:0.5rem"><strong>④ Depression / Tief:</strong> Tiefpunkt des Zyklus – hohe Arbeitslosigkeit, Insolvenzen, sehr geringe Investitionen. Danach beginnt Erholung und ein neuer Aufschwung. Extrembeispiel: Weltwirtschaftskrise 1929–1933 (USA: 25 % Arbeitslosigkeit).</p>
+
+            <h4>🏛️ Staatliche Maßnahmen in der Rezession</h4>
+            <p>Um Rezessionen zu dämpfen, setzt der Staat <strong>antizyklische Wirtschaftspolitik</strong> ein:</p>
+            <ul>
+              <li><strong>Fiskalpolitik (Ausgabenpolitik):</strong> Staat erhöht Ausgaben (Infrastruktur, Sozialleistungen) → mehr Aufträge für Unternehmen → mehr Beschäftigung → mehr Konsum. Nachteil: Staatsverschuldung steigt.</li>
+              <li><strong>Steuersenkungen:</strong> Haushalte und Unternehmen behalten mehr Geld → erhöhen Konsum und Investitionen → Kreislauf wird angekurbelt.</li>
+              <li><strong>Kurzarbeitergeld:</strong> Staat zahlt Teil des Lohns bei reduzierter Arbeitszeit → Unternehmen müssen nicht entlassen → Kaufkraft bleibt stabil. Deutschland nutzte dies erfolgreich in Corona-Krise 2020.</li>
+              <li><strong>Geldpolitik der EZB:</strong> Niedrige Zinsen machen Kredite günstiger → Unternehmen und Haushalte nehmen mehr Kredite auf → investieren und konsumieren mehr.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="loesung-locked" id="lock-le4-t1">🔒 Musterlösung entsperrt nach 60 %.</div>
+      <div class="loesung-box" id="loesung-le4-t1">
+        <div class="loesung-label">✅ Musterlösung</div>
+        <p><strong>a) Vier Phasen:</strong> Aufschwung: BIP ↑, Beschäftigung ↑, Konsum ↑. Boom: BIP maximal, Vollbeschäftigung, Inflationsgefahr. Rezession: BIP ↓ (mind. 2 Quartale), Entlassungen, Konsum ↓, Investitionen ↓. Depression: Tiefpunkt – Massenarbeitslosigkeit, Insolvenzen, geringe Investitionen → dann Erholung.</p>
+        <p style="margin-top:0.4rem"><strong>b) BIP-Grenzen:</strong> Das BIP misst Produktionsleistung in €, erfasst aber nicht: (1) unbezahlte Fürsorgearbeit (Kindererziehung, Pflege durch Familie) – gesellschaftlich enorm wichtig; (2) Umweltqualität – ein verschmutzter Fluss mindert Lebensqualität, erscheint aber nicht negativ im BIP.</p>
+        <p style="margin-top:0.4rem"><strong>c) Staatliche Maßnahmen:</strong> (1) Kurzarbeitergeld: Staat zahlt Lohnanteil → Unternehmen entlassen nicht → Haushalte behalten Einkommen → konsumieren weiter → Kreislauf stabilisiert. (2) Steuersenkung: Haushalte haben mehr verfügbares Einkommen → kaufen mehr → Unternehmen produzieren mehr → stellen ein → Aufschwung beginnt.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4.2 -->
+  <div class="topic-card">
+    <div class="topic-head"><span class="topic-num">4.2</span><h3>Das Magische Viereck – Ziele der Wirtschaftspolitik</h3></div>
+    <div class="topic-body">
+      <div class="aufgabe-box">
+        <div class="aufg-label">🎯 Deine Aufgabe – Partnerarbeit</div>
+        <p>Was soll Wirtschaftspolitik eigentlich erreichen? In Deutschland ist das seit 1967 gesetzlich geregelt – im sogenannten Stabilitätsgesetz. Es nennt vier Ziele gleichzeitig. Nur: Die lassen sich nicht alle gleichzeitig erfüllen. Das macht sie „magisch"!</p>
+        <ol style="margin:0.7rem 0 0 1.2rem;font-size:0.97rem;line-height:1.9;">
+          <li><strong>a) Erkläre</strong> die vier Ziele des Magischen Vierecks. Beschreibe für jedes Ziel, warum es wichtig ist und wie es gemessen wird.</li>
+          <li><strong>b) Analysiere</strong> zwei konkrete Zielkonflikte: Erkläre jeweils, warum die Verfolgung eines Ziels ein anderes gefährdet. Nutze ein aktuelles Beispiel (z. B. Energiekrise, Inflation 2022/23).</li>
+          <li><strong>c) Beurteile:</strong> Manche Ökonomen fordern, das Magische Viereck um ein fünftes Ziel zu erweitern: <em>ökologische Nachhaltigkeit</em>. Erkläre, was damit gemeint ist, und beurteile, ob du dem zustimmst.</li>
+        </ol>
+        <div class="meta-row">
+          <span class="meta-tag">⏱ 25 Min</span>
+          <span class="meta-tag gruen">👥 Partnerarbeit</span>
+          <span class="meta-tag orange">Niveau M · BP 3.1.3 · BNE</span>
+        </div>
+      </div>
+      <div class="timer-row">
+        <span class="timer-display" id="le4-t2-display">25:00</span>
+        <button class="btn btn-start" id="le4-t2-btn" onclick="toggleTimer('le4-t2',1500)">▶ Starten</button>
+        <span class="progress-hint" id="le4-t2-prog">Musterlösung entsperrt bei 60 %</span>
+      </div>
+      <div class="answer-block">
+        <label class="answer-label" for="answer-le4-t2">✏️ Meine Antworten (a / b / c)</label>
+        <textarea id="answer-le4-t2" class="answer-field" rows="9" placeholder="a) Preisstabilität: … Vollbeschäftigung: … Wachstum: … Außenwirtschaft: …&#10;b) Konflikt 1: … Konflikt 2: …&#10;c) 5. Ziel Ökologie: … Beurteilung: …"></textarea>
+        <span id="answer-le4-t2-status" class="answer-status"></span>
+      </div>
+      <div class="material-section">
+        <button class="section-toggle" onclick="toggleSection('mat-le4-t2')">📚 Informationsmaterial öffnen <span class="arrow">▼</span></button>
+        <div class="section-content" id="mat-le4-t2">
+          <div class="infotext">
+            <h4>📜 Das Stabilitätsgesetz 1967</h4>
+            <p>Das deutsche <strong>Gesetz zur Förderung der Stabilität und des Wachstums der Wirtschaft (StWG)</strong> von 1967 verpflichtet Bund und Länder, ihre Wirtschaftspolitik an vier Zielen auszurichten – gleichzeitig. Da das kaum je vollständig gelingt, nennt man sie das <strong>„Magische Viereck"</strong>.</p>
+
+            <figure>
+              <div class="svg-wrap">
+                <svg width="100%" viewBox="0 0 420 300" xmlns="http://www.w3.org/2000/svg" role="img">
+                  <title>Das Magische Viereck der Wirtschaftspolitik mit vier Zielen und Zielkonflikten</title>
+                  <rect width="420" height="300" fill="#f8fafc" rx="8"/>
+                  <text x="210" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b" font-family="Inter,sans-serif">Das Magische Viereck (§1 StWG 1967)</text>
+                  <!-- Verbindungslinien -->
+                  <line x1="150" y1="80" x2="270" y2="80" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,3"/>
+                  <line x1="90" y1="135" x2="90" y2="215" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,3"/>
+                  <line x1="330" y1="135" x2="330" y2="215" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,3"/>
+                  <line x1="150" y1="265" x2="270" y2="265" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,3"/>
+                  <!-- Preisstabilität -->
+                  <rect x="15" y="35" width="165" height="100" rx="12" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+                  <text x="98" y="62" text-anchor="middle" font-size="20" font-family="serif">💶</text>
+                  <text x="98" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af" font-family="Inter,sans-serif">Preisstabilität</text>
+                  <text x="98" y="98" text-anchor="middle" font-size="10" fill="#1e3a8a" font-family="Inter,sans-serif">Inflation &lt; 2 % p. a.</text>
+                  <text x="98" y="113" text-anchor="middle" font-size="10" fill="#1e3a8a" font-family="Inter,sans-serif">Messung: Verbraucherpreisindex</text>
+                  <!-- Vollbeschäftigung -->
+                  <rect x="240" y="35" width="165" height="100" rx="12" fill="#d1fae5" stroke="#34d399" stroke-width="1.5"/>
+                  <text x="323" y="62" text-anchor="middle" font-size="20" font-family="serif">👷</text>
+                  <text x="323" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46" font-family="Inter,sans-serif">Vollbeschäftigung</text>
+                  <text x="323" y="98" text-anchor="middle" font-size="10" fill="#065f46" font-family="Inter,sans-serif">Arbeitslosigkeit &lt; 2–3 %</text>
+                  <text x="323" y="113" text-anchor="middle" font-size="10" fill="#065f46" font-family="Inter,sans-serif">Messung: Arbeitslosenquote</text>
+                  <!-- StWG Mitte -->
+                  <text x="210" y="180" text-anchor="middle" font-size="10" fill="#475569" font-family="Inter,sans-serif" font-weight="600">§1 StWG 1967</text>
+                  <text x="210" y="194" text-anchor="middle" font-size="9" fill="#94a3b8" font-family="Inter,sans-serif">„Magisches Viereck"</text>
+                  <!-- Wirtschaftswachstum -->
+                  <rect x="15" y="195" width="165" height="100" rx="12" fill="#fef3c7" stroke="#fbbf24" stroke-width="1.5"/>
+                  <text x="98" y="222" text-anchor="middle" font-size="20" font-family="serif">📈</text>
+                  <text x="98" y="242" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e" font-family="Inter,sans-serif">Wirtschaftswachstum</text>
+                  <text x="98" y="258" text-anchor="middle" font-size="10" fill="#78350f" font-family="Inter,sans-serif">BIP-Wachstum 2–3 % p. a.</text>
+                  <text x="98" y="273" text-anchor="middle" font-size="10" fill="#78350f" font-family="Inter,sans-serif">Messung: reales BIP-Wachstum</text>
+                  <!-- Außenwirtschaftl. Gleichgewicht -->
+                  <rect x="240" y="195" width="165" height="100" rx="12" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.5"/>
+                  <text x="323" y="222" text-anchor="middle" font-size="20" font-family="serif">🌍</text>
+                  <text x="323" y="238" text-anchor="middle" font-size="11" font-weight="700" fill="#4c1d95" font-family="Inter,sans-serif">Außenwirtschaftl.</text>
+                  <text x="323" y="252" text-anchor="middle" font-size="11" font-weight="700" fill="#4c1d95" font-family="Inter,sans-serif">Gleichgewicht</text>
+                  <text x="323" y="268" text-anchor="middle" font-size="10" fill="#4c1d95" font-family="Inter,sans-serif">Exporte ≈ Importe</text>
+                  <text x="323" y="283" text-anchor="middle" font-size="10" fill="#4c1d95" font-family="Inter,sans-serif">Messung: Leistungsbilanz</text>
+                  <text x="210" y="298" text-anchor="middle" font-size="9" fill="#94a3b8" font-family="Inter,sans-serif">Inline-SVG · eigene Darstellung · gemeinfrei</text>
+                </svg>
+              </div>
+              <figcaption>Das Magische Viereck nach §1 Stabilitätsgesetz 1967 mit Messgrößen · Inline-SVG, eigene Darstellung</figcaption>
+            </figure>
+            <p class="img-task">🔍 Schau dir die vier Ziele an und überlege: Welche zwei Ziele hängen eng zusammen (fördern sich gegenseitig)? Welche zwei stehen eher in Konflikt? Markiere gedanklich je ein Paar.</p>
+
+            <h4>⚠️ Zielkonflikte – warum „magisch"?</h4>
+            <p>„Magisch" bedeutet: Es ist so gut wie unmöglich, alle vier Ziele gleichzeitig vollständig zu erreichen. Typische Konflikte:</p>
+            <ul>
+              <li><strong>Vollbeschäftigung vs. Preisstabilität:</strong> Wenn alle arbeiten und gut verdienen, steigt die Kaufkraft → höhere Nachfrage → Preise steigen (Inflation). Beispiel: In Deutschland 2022 stieg die Inflation auf über 8 % – u. a. wegen hoher Beschäftigung und Lohnforderungen der Gewerkschaften.</li>
+              <li><strong>Wirtschaftswachstum vs. Außenwirtschaftliches Gleichgewicht:</strong> Starkes Wachstum erhöht Importe (mehr Konsum = mehr importierte Güter) → Außenhandelsdefizit. Oder: Deutschland exportiert sehr viel mehr als es importiert (2022: ca. 80 Mrd. € Überschuss) → Kritik der EU-Handelspartner.</li>
+              <li><strong>Preisstabilität vs. Wirtschaftswachstum:</strong> Um Inflation zu bekämpfen, erhöht die EZB die Zinsen → Kredite werden teurer → Unternehmen investieren weniger → Wachstum bremst. Beispiel: EZB erhöhte 2022–2023 die Zinsen stark → Rezessionsgefahr in Deutschland.</li>
+            </ul>
+
+            <h4>🌱 Das „Magische Fünfeck"?</h4>
+            <p>Viele Wissenschaftler fordern, das Viereck um ein fünftes Ziel zu ergänzen: <strong>ökologische Nachhaltigkeit</strong> – also wirtschaftliches Handeln, das die Umwelt nicht zerstört und den Klimawandel berücksichtigt. Argument: Wirtschaftswachstum auf Kosten der Umwelt gefährdet langfristig die Grundlagen des Wirtschaftens selbst (Ressourcenknappheit, Klimakatastrophen).</p>
+          </div>
+        </div>
+      </div>
+      <div class="loesung-locked" id="lock-le4-t2">🔒 Musterlösung entsperrt nach 60 %.</div>
+      <div class="loesung-box" id="loesung-le4-t2">
+        <div class="loesung-label">✅ Musterlösung</div>
+        <p><strong>a) Vier Ziele:</strong> (1) Preisstabilität: Inflation &lt;2 %, gemessen am Verbraucherpreisindex; wichtig, weil Inflation die Kaufkraft mindert. (2) Vollbeschäftigung: Arbeitslosigkeit &lt;3 %; wichtig für soziale Stabilität und Steuereinnahmen. (3) Wirtschaftswachstum: BIP +2–3 % real; wichtig für Wohlstandssteigerung und Staatseinnahmen. (4) Außenwirtschaftliches Gleichgewicht: Exporte ≈ Importe; wichtig, um Abhängigkeiten zu vermeiden und Handelspartner nicht zu belasten.</p>
+        <p style="margin-top:0.4rem"><strong>b) Zielkonflikte (Beispiele):</strong> Vollbeschäftigung vs. Preisstabilität: In Deutschland 2022 – hohe Beschäftigung + Lohnerhöhungen + Energiepreisschock → Inflation auf 8 %; EZB musste Zinsen erhöhen, um Inflation zu dämpfen. Preisstabilität vs. Wachstum: Zinssteigerungen der EZB 2022/23 verteuerten Kredite → Unternehmen investierten weniger → Deutschland 2023: BIP −0,3 % (leichte Rezession).</p>
+        <p style="margin-top:0.4rem"><strong>c) Fünftes Ziel:</strong> Ökologische Nachhaltigkeit bedeutet: Wirtschaft darf Umwelt nicht dauerhaft schädigen; Ressourcen müssen für zukünftige Generationen erhalten bleiben. Argument dafür: Klimaschäden kosten langfristig mehr als Klimaschutz; ohne stabile Ökosysteme kollabiert auch die Wirtschaft. Argument dagegen: Klimaschutz kann kurzfristig Wachstum bremsen und Jobs kosten.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz LE4 -->
+  <div class="quiz-section" id="quiz-le4">
+    <div class="quiz-locked-msg" id="quiz-le4-lock">🔒 Quiz entsperrt nach Ablauf beider Timer.<div class="quiz-progress" id="quiz-le4-prog">Timer abgeschlossen: 0 / 2</div></div>
+    <div id="quiz-le4-content" style="display:none">
+      <h4 style="margin-bottom:0.8rem;font-size:1rem;">🧠 Lernkontrolle (5 Min)</h4>
+      <div class="quiz-card">
+        <div class="quiz-q">1. Was ist technisch gesehen eine „Rezession"?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz('le4','q1',this,false,'le4-1-hint')">Wenn die Arbeitslosigkeit über 10 % steigt</button>
+          <button class="quiz-opt" onclick="checkQuiz('le4','q1',this,true,'le4-1-hint')">Zwei aufeinanderfolgende Quartale mit negativem BIP-Wachstum</button>
+          <button class="quiz-opt" onclick="checkQuiz('le4','q1',this,false,'le4-1-hint')">Wenn der Staat Schulden macht</button>
+          <button class="quiz-opt" onclick="checkQuiz('le4','q1',this,false,'le4-1-hint')">Wenn die Inflation unter 0 % fällt</button>
+        </div>
+        <div id="le4-1-hint" class="quiz-hint" style="display:none"></div>
+      </div>
+      <div class="quiz-card">
+        <div class="quiz-q">2. Welcher typische Zielkonflikt tritt im Magischen Viereck auf?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz('le4','q2',this,false,'le4-2-hint')">Hohe Beschäftigung verhindert automatisch Inflation</button>
+          <button class="quiz-opt" onclick="checkQuiz('le4','q2',this,true,'le4-2-hint')">Vollbeschäftigung und hohe Löhne können die Inflation anheizen</button>
+          <button class="quiz-opt" onclick="checkQuiz('le4','q2',this,false,'le4-2-hint')">Wirtschaftswachstum und Außenwirtschaftliches Gleichgewicht fördern sich immer gegenseitig</button>
+          <button class="quiz-opt" onclick="checkQuiz('le4','q2',this,false,'le4-2-hint')">Preisstabilität und Wachstum schließen sich gegenseitig aus</button>
+        </div>
+        <div id="le4-2-hint" class="quiz-hint" style="display:none"></div>
+      </div>
+      <div id="quiz-le4-result" class="quiz-result" style="display:none"></div>
+    </div>
+  </div>
+
+  <div class="feedback-section">
+    <h4>💬 Feedback zur Lerneinheit 4 <span style="font-weight:400;color:var(--muted);font-size:0.85rem;">(freiwillig)</span></h4>
+    <div class="fb-row"><span class="fb-label">Wie gut hast du den Stoff verstanden?</span><div class="fb-stars" id="fb-le4-verstehen" data-key="le4-verstehen"></div></div>
+    <div class="fb-row"><span class="fb-label">Wie schwierig war die Einheit?</span><div class="fb-stars" id="fb-le4-schwierigkeit" data-key="le4-schwierigkeit"></div></div>
+    <div class="fb-row"><span class="fb-label">Das Wichtigste für mich war … *</span><textarea class="fb-text" id="fb-le4-wichtigstes" placeholder="Schreibe in 1–2 Sätzen …"></textarea></div>
+    <button class="btn-feedback" onclick="saveFeedback('le4')">Feedback speichern</button>
+    <div class="fb-sent" id="fb-le4-sent">✓ Gespeichert!</div>
+  </div>
+  <div class="export-bar"><button class="btn-export" onclick="exportHTML()">⬇ HTML mit meinen Lösungen speichern</button></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- LE 5: HERAUSFORDERUNGEN UND ZUKUNFT                              -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="le-panel" id="le5">
+  <div class="le-header">
+    <div class="le-label">Lerneinheit 5 · 90 Min</div>
+    <h2>🌍 Herausforderungen &amp; Zukunft der deutschen Wirtschaft</h2>
+    <div class="le-timeplan">⏱ Zeitplan:
+• Einstieg / Ankommen:                  5 Min
+• 5.1 Aktuelle Herausforderungen:      25 Min  (Aufgabe a–c · Material · Lösung)
+• 5.2 Nachhaltiges Wirtschaften:       25 Min  (Aufgabe a–c · Material · Lösung)
+• Quiz Lernkontrolle:                   5 Min
+• Sicherung / Abschluss:              10 Min
+• Puffer:                              20 Min  ──  Gesamt: 90 Min ✓</div>
+  </div>
+
+  <!-- 5.1 -->
+  <div class="topic-card">
+    <div class="topic-head"><span class="topic-num">5.1</span><h3>Vier große Herausforderungen – und was sie für dich bedeuten</h3></div>
+    <div class="topic-body">
+      <div class="aufgabe-box">
+        <div class="aufg-label">🎯 Deine Aufgabe – Einzelarbeit</div>
+        <p>Die Wirtschaft von morgen wird anders aussehen als heute. Schon in wenigen Jahren wirst du in ihr arbeiten. Welche Kräfte formen sie gerade – und was bedeutet das für deine Zukunft?</p>
+        <ol style="margin:0.7rem 0 0 1.2rem;font-size:0.97rem;line-height:1.9;">
+          <li><strong>a) Erkläre</strong> zwei der vier Herausforderungen (Globalisierung, demografischer Wandel, Digitalisierung, Klimaschutz) tiefergehend: Was verändert sich konkret, welche Chancen entstehen, welche Risiken drohen?</li>
+          <li><strong>b) Verknüpfe:</strong> Erkläre, wie zwei der Herausforderungen <em>zusammenhängen</em> oder sich gegenseitig beeinflussen. Beispiel: Wie hängen Digitalisierung und Globalisierung zusammen?</li>
+          <li><strong>c) Beziehe Stellung:</strong> Welche Herausforderung findest du für deine eigene Berufswahl am relevantesten? Erkläre, was du jetzt schon tun könntest, um dich darauf vorzubereiten.</li>
+        </ol>
+        <div class="meta-row">
+          <span class="meta-tag">⏱ 25 Min</span>
+          <span class="meta-tag gruen">👤 Einzelarbeit</span>
+          <span class="meta-tag orange">Niveau M · BP 3.1.2 / 3.1.3 · BO</span>
+        </div>
+      </div>
+      <div class="timer-row">
+        <span class="timer-display" id="le5-t1-display">25:00</span>
+        <button class="btn btn-start" id="le5-t1-btn" onclick="toggleTimer('le5-t1',1500)">▶ Starten</button>
+        <span class="progress-hint" id="le5-t1-prog">Musterlösung entsperrt bei 60 %</span>
+      </div>
+      <div class="answer-block">
+        <label class="answer-label" for="answer-le5-t1">✏️ Meine Antworten (a / b / c)</label>
+        <textarea id="answer-le5-t1" class="answer-field" rows="9" placeholder="a) Herausforderung 1: … Chancen: … Risiken: …&#10;   Herausforderung 2: …&#10;b) Zusammenhang: …&#10;c) Für meine Berufswahl: … Vorbereitung: …"></textarea>
+        <span id="answer-le5-t1-status" class="answer-status"></span>
+      </div>
+      <div class="material-section">
+        <button class="section-toggle" onclick="toggleSection('mat-le5-t1')">📚 Informationsmaterial öffnen <span class="arrow">▼</span></button>
+        <div class="section-content" id="mat-le5-t1">
+          <div class="infotext">
+
+            <h4>🌐 1. Globalisierung</h4>
+            <p>Globalisierung bezeichnet die zunehmende <strong>weltwirtschaftliche Verflechtung</strong> durch Handel, Investitionen, Migration und digitale Kommunikation. Seit den 1990er Jahren hat sie sich stark beschleunigt.</p>
+            <p style="margin-top:0.5rem"><strong>Chancen für Deutschland:</strong> Zugang zu weltweiten Märkten (deutsche Autos werden in China gekauft), günstige Importe (Smartphones, Kleidung), internationale Arbeitsteilung erhöht Effizienz.</p>
+            <p style="margin-top:0.5rem"><strong>Risiken:</strong> Abhängigkeiten in Lieferketten (Corona 2020: Halbleitermangel legte Autoproduktion lahm), Arbeitsplatzverlagerung in Niedriglohnländer, Wettbewerb durch billige Importe gefährdet heimische Industrien, geopolitische Spannungen (Ukraine-Krieg → Gasversorgung).</p>
+
+            <h4>👴 2. Demografischer Wandel</h4>
+            <p>Deutschland altert rasant: Die geburtenstarken Jahrgänge der 1960er gehen ab 2025 in Rente. Gleichzeitig werden zu wenige Kinder geboren, um sie zu ersetzen. Ergebnis: <strong>Mehr Rentner, weniger Erwerbstätige.</strong></p>
+            <p style="margin-top:0.5rem"><strong>Konkrete Folgen:</strong></p>
+            <ul>
+              <li>Fachkräftemangel: Schon heute fehlen in Deutschland über 500.000 Fachkräfte (IT, Pflege, Handwerk, Ingenieurwesen)</li>
+              <li>Rentensystem unter Druck: Immer weniger Beitragszahler finanzieren immer mehr Rentner → Rentenniveau sinkt oder Beiträge steigen</li>
+              <li>Steigende Gesundheits- und Pflegekosten</li>
+              <li>Mögliche Lösung: gezielte Fachkräftezuwanderung (Fachkräfteeinwanderungsgesetz 2023)</li>
+            </ul>
+
+            <h4>💻 3. Digitalisierung und Künstliche Intelligenz</h4>
+            <p>Die vierte industrielle Revolution (Industrie 4.0) verändert Arbeit grundlegend: Maschinen und KI übernehmen immer mehr Aufgaben.</p>
+            <p style="margin-top:0.5rem"><strong>Chancen:</strong> Neue Berufe entstehen (KI-Entwickler, Datenanalyst, Cybersecurity), Effizienzsteigerung, neue Geschäftsmodelle (Plattformwirtschaft), globale Vernetzung erleichtert internationale Zusammenarbeit.</p>
+            <p style="margin-top:0.5rem"><strong>Risiken:</strong> Routinejobs fallen weg (Kassierer, Sachbearbeiter, einfache Logistik). Laut einer Studie des Instituts für Arbeitsmarkt- und Berufsforschung (IAB) könnten bis 2035 ca. 4 Millionen Jobs in Deutschland durch KI ersetzbar werden. Gleichzeitig entstehen ca. 3 Millionen neue Jobs – aber andere Qualifikationen sind gefragt.</p>
+            <p style="margin-top:0.5rem"><strong>Für dich:</strong> Digitale Kompetenzen (Programmierung, Datenanalyse, KI-Nutzung), Kreativität, soziale Kompetenz – Fähigkeiten, die Maschinen (noch) nicht ersetzen können.</p>
+
+            <h4>🌱 4. Klimaschutz und Energiewende</h4>
+            <p>Deutschland hat im Klimaschutzgesetz festgelegt, bis <strong>2045 klimaneutral</strong> zu werden. Das erfordert einen massiven Umbau der Wirtschaft:</p>
+            <ul>
+              <li>Ausstieg aus Kohle (bis 2038), Gas und Öl</li>
+              <li>Ausbau erneuerbarer Energien (Wind, Solar, Wasserstoff) – Ziel: 80 % Ökostrom bis 2030</li>
+              <li>Elektrifizierung des Verkehrs, Wärmepumpen statt Gasheizungen</li>
+              <li>Umbau der Schwerindustrie (Stahl, Chemie, Zement)</li>
+            </ul>
+            <p style="margin-top:0.5rem"><strong>Chancen:</strong> Neue Industrien entstehen (Wasserstoff-Wirtschaft, Windturbinen, E-Mobilität), Deutschland kann Technologieführer werden und diese Technologien weltweit exportieren.</p>
+            <p style="margin-top:0.5rem"><strong>Risiken:</strong> Hohe Investitionskosten, Energiepreise kurzfristig höher, traditionelle Industriearbeitsplätze gefährdet (z. B. VW-Krise: Umstellung auf E-Autos kostet Tausende Jobs).</p>
+
+            <figure>
+              <div class="svg-wrap">
+                <svg width="100%" viewBox="0 0 500 165" xmlns="http://www.w3.org/2000/svg" role="img">
+                  <title>Vier Herausforderungen der deutschen Wirtschaft im Überblick</title>
+                  <rect width="500" height="165" fill="#f8fafc" rx="8"/>
+                  <text x="250" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b" font-family="Inter,sans-serif">Vier Herausforderungen – Chancen und Risiken</text>
+                  <!-- Globalisierung -->
+                  <rect x="5" y="28" width="118" height="125" rx="8" fill="#dbeafe" stroke="#3b82f6"/>
+                  <text x="64" y="52" text-anchor="middle" font-size="18" font-family="serif">🌐</text>
+                  <text x="64" y="70" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af" font-family="Inter,sans-serif">Globali-</text>
+                  <text x="64" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af" font-family="Inter,sans-serif">sierung</text>
+                  <text x="64" y="102" text-anchor="middle" font-size="9" fill="#1e3a8a" font-family="Inter,sans-serif">+ neue Märkte</text>
+                  <text x="64" y="115" text-anchor="middle" font-size="9" fill="#1e3a8a" font-family="Inter,sans-serif">− Abhängigkeiten</text>
+                  <text x="64" y="128" text-anchor="middle" font-size="9" fill="#1e3a8a" font-family="Inter,sans-serif">− Jobverlagerung</text>
+                  <!-- Demografie -->
+                  <rect x="130" y="28" width="118" height="125" rx="8" fill="#fef3c7" stroke="#fbbf24"/>
+                  <text x="189" y="52" text-anchor="middle" font-size="18" font-family="serif">👴</text>
+                  <text x="189" y="70" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e" font-family="Inter,sans-serif">Demogr.</text>
+                  <text x="189" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e" font-family="Inter,sans-serif">Wandel</text>
+                  <text x="189" y="102" text-anchor="middle" font-size="9" fill="#78350f" font-family="Inter,sans-serif">− Fachkräfte-</text>
+                  <text x="189" y="115" text-anchor="middle" font-size="9" fill="#78350f" font-family="Inter,sans-serif">mangel</text>
+                  <text x="189" y="128" text-anchor="middle" font-size="9" fill="#78350f" font-family="Inter,sans-serif">− Rentenlast</text>
+                  <!-- Digitalisierung -->
+                  <rect x="255" y="28" width="118" height="125" rx="8" fill="#d1fae5" stroke="#34d399"/>
+                  <text x="314" y="52" text-anchor="middle" font-size="18" font-family="serif">💻</text>
+                  <text x="314" y="70" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46" font-family="Inter,sans-serif">Digitali-</text>
+                  <text x="314" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46" font-family="Inter,sans-serif">sierung / KI</text>
+                  <text x="314" y="102" text-anchor="middle" font-size="9" fill="#065f46" font-family="Inter,sans-serif">+ neue Berufe</text>
+                  <text x="314" y="115" text-anchor="middle" font-size="9" fill="#065f46" font-family="Inter,sans-serif">− Routine-Jobs</text>
+                  <text x="314" y="128" text-anchor="middle" font-size="9" fill="#065f46" font-family="Inter,sans-serif">weg</text>
+                  <!-- Klimaschutz -->
+                  <rect x="380" y="28" width="115" height="125" rx="8" fill="#ede9fe" stroke="#a78bfa"/>
+                  <text x="437" y="52" text-anchor="middle" font-size="18" font-family="serif">🌱</text>
+                  <text x="437" y="70" text-anchor="middle" font-size="11" font-weight="700" fill="#4c1d95" font-family="Inter,sans-serif">Klima-</text>
+                  <text x="437" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="#4c1d95" font-family="Inter,sans-serif">schutz</text>
+                  <text x="437" y="102" text-anchor="middle" font-size="9" fill="#4c1d95" font-family="Inter,sans-serif">+ neue Industrien</text>
+                  <text x="437" y="115" text-anchor="middle" font-size="9" fill="#4c1d95" font-family="Inter,sans-serif">− Umbaukosten</text>
+                  <text x="437" y="128" text-anchor="middle" font-size="9" fill="#4c1d95" font-family="Inter,sans-serif">− Jobs bedroht</text>
+                  <text x="250" y="160" text-anchor="middle" font-size="9" fill="#94a3b8" font-family="Inter,sans-serif">Inline-SVG · eigene Darstellung · gemeinfrei</text>
+                </svg>
+              </div>
+              <figcaption>Vier Herausforderungen mit je Chancen (+) und Risiken (−) · Inline-SVG, eigene Darstellung</figcaption>
+            </figure>
+            <p class="img-task">🔍 Aufgabe c: Schau dir alle vier Felder an. Welche Herausforderung könnte konkret Berufe betreffen, die du dir für deine Zukunft vorstellst? Was siehst du als größte Chance für dich?</p>
+
+          </div>
+        </div>
+      </div>
+      <div class="loesung-locked" id="lock-le5-t1">🔒 Musterlösung entsperrt nach 60 %.</div>
+      <div class="loesung-box" id="loesung-le5-t1">
+        <div class="loesung-label">✅ Musterlösung (Beispiele)</div>
+        <p><strong>a) Digitalisierung:</strong> Chancen: neue Berufsfelder wie KI-Entwicklung, Cybersecurity; Effizienzsteigerung in allen Branchen. Risiken: Routinejobs (Kassierer, Sachbearbeiter) werden automatisiert; ca. 4 Mio. Jobs in D könnten ersetzt werden (IAB).</p>
+        <p style="margin-top:0.4rem"><strong>Demografischer Wandel:</strong> Chancen: Fachkräftemangel bedeutet gute Jobchancen für gut Ausgebildete; Zuwanderungsgesetz eröffnet neue Möglichkeiten. Risiken: Rentenbelastung steigt, Pflegesystem gerät unter Druck.</p>
+        <p style="margin-top:0.4rem"><strong>b) Zusammenhang Digitalisierung &amp; Globalisierung:</strong> Digitale Technologien (Internet, KI, Plattformen) ermöglichen globale Vernetzung ohne physische Präsenz – z. B. kann ein Programmierer in Stuttgart für ein Unternehmen in San Francisco arbeiten (Remote Work). Globalisierung beschleunigt die Verbreitung digitaler Technologien weltweit.</p>
+        <p style="margin-top:0.4rem"><strong>c) Individuelle Antwort:</strong> Musterantwort: Für mich als zukünftigen Ingenieur ist die Digitalisierung am relevantesten. Vorbereitung: Programmierkurse (Python, Java), Interesse an KI-Anwendungen, internationale Praktika für globale Erfahrung.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5.2 -->
+  <div class="topic-card">
+    <div class="topic-head"><span class="topic-num">5.2</span><h3>Nachhaltiges Wirtschaften – Verantwortung von Staat, Unternehmen und dir</h3></div>
+    <div class="topic-body">
+      <div class="aufgabe-box">
+        <div class="aufg-label">🎯 Deine Aufgabe – Gruppenarbeit &amp; Diskussion</div>
+        <p>„Wir können nicht auf Kosten zukünftiger Generationen leben." Aber wer muss handeln – du persönlich, die Unternehmen oder der Staat? Und was genau? Findet das gemeinsam heraus!</p>
+        <ol style="margin:0.7rem 0 0 1.2rem;font-size:0.97rem;line-height:1.9;">
+          <li><strong>a) Erstelle eine Maßnahmentabelle:</strong> Nenne für jeden Akteur (Verbraucher, Unternehmen, Staat) mindestens <em>drei</em> konkrete Maßnahmen für nachhaltiges Wirtschaften – und erkläre je eine Maßnahme ausführlicher: Wirkung, mögliche Probleme.</li>
+          <li><strong>b) Beurteile</strong> das Konzept der <em>Kreislaufwirtschaft</em> (Circular Economy): Was bedeutet es, welche Vorteile hat es gegenüber der linearen Wirtschaft, und welche Herausforderungen gibt es bei der Umsetzung?</li>
+          <li><strong>c) Diskutiert in der Gruppe:</strong> „Individuelle Verhaltensänderungen reichen nicht aus – ohne staatliche Gesetze und Unternehmensverantwortung ändert sich nichts." Stimmt ihr zu? Begründet eure Position mit mindestens zwei Argumenten.</li>
+        </ol>
+        <div class="meta-row">
+          <span class="meta-tag">⏱ 25 Min</span>
+          <span class="meta-tag gruen">👥 Gruppenarbeit + Diskussion</span>
+          <span class="meta-tag orange">Niveau M · BP 3.1.3 · BNE</span>
+        </div>
+      </div>
+      <div class="timer-row">
+        <span class="timer-display" id="le5-t2-display">25:00</span>
+        <button class="btn btn-start" id="le5-t2-btn" onclick="toggleTimer('le5-t2',1500)">▶ Starten</button>
+        <span class="progress-hint" id="le5-t2-prog">Musterlösung entsperrt bei 60 %</span>
+      </div>
+      <div class="answer-block">
+        <label class="answer-label" for="answer-le5-t2">✏️ Meine Antworten (a / b / c)</label>
+        <textarea id="answer-le5-t2" class="answer-field" rows="10" placeholder="a) Verbraucher: 1. … 2. … 3. … (ausführlich: …)&#10;   Unternehmen: 1. … 2. … 3. …&#10;   Staat: 1. … 2. … 3. …&#10;b) Kreislaufwirtschaft: …&#10;c) Position: … Argumente: …"></textarea>
+        <span id="answer-le5-t2-status" class="answer-status"></span>
+      </div>
+      <div class="material-section">
+        <button class="section-toggle" onclick="toggleSection('mat-le5-t2')">📚 Informationsmaterial öffnen <span class="arrow">▼</span></button>
+        <div class="section-content" id="mat-le5-t2">
+          <div class="infotext">
+            <h4>♻️ Was bedeutet nachhaltiges Wirtschaften?</h4>
+            <p>Das Leitbild stammt aus dem <strong>Brundtland-Bericht der UN (1987)</strong>: Nachhaltige Entwicklung befriedigt die Bedürfnisse der Gegenwart, ohne die Fähigkeit künftiger Generationen zu gefährden, ihre eigenen Bedürfnisse zu befriedigen. Drei Dimensionen müssen zusammenwirken:</p>
+            <ul>
+              <li><strong>Ökonomisch:</strong> Wirtschaftliche Leistung und Arbeitsplätze erhalten – ohne Raubbau</li>
+              <li><strong>Ökologisch:</strong> Ressourcen schonen, CO₂-Emissionen reduzieren, Biodiversität schützen</li>
+              <li><strong>Sozial:</strong> Faire Arbeitsbedingungen, gerechte Verteilung, keine Ausbeutung</li>
+            </ul>
+
+            <h4>🔄 Lineare vs. Kreislaufwirtschaft</h4>
+            <p><strong>Lineare Wirtschaft</strong> (heute überwiegend): <em>Nehmen → Produzieren → Wegwerfen.</em> Rohstoffe werden einmal genutzt und dann entsorgt. Problem: endliche Ressourcen, Müllberge, CO₂-Emissionen bei Neuproduktion.</p>
+            <p style="margin-top:0.5rem"><strong>Kreislaufwirtschaft (Circular Economy):</strong> Produkte werden so gestaltet, dass sie <em>repariert, wiederverwendet, recycelt oder für andere Zwecke genutzt</em> werden können. Müll wird zur Ressource. Beispiele:</p>
+            <ul>
+              <li>Smartphones aus Modulen (leicht reparierbar, einzelne Teile austauschbar – z. B. Fairphone)</li>
+              <li>Kleidung aus recycelten Materialien (Patagonia, Adidas × Parley)</li>
+              <li>Stahlproduktion aus recyceltem Schrott statt Eisenerz (spart 75 % CO₂)</li>
+              <li>Lebensmittelreste als Biokraftstoff oder Dünger</li>
+            </ul>
+            <p style="margin-top:0.5rem"><strong>Herausforderungen:</strong> Höhere Produktionskosten, fehlende Infrastruktur (Rücknahme- und Recyclingsysteme), Konsumgewohnheiten (Wegwerfmentalität), internationale Koordination nötig.</p>
+
+            <h4>🏛️ Was kann der Staat tun?</h4>
+            <ul>
+              <li>CO₂-Steuer und Emissionshandel (Treibhausgasemissionen teuer machen)</li>
+              <li>Subventionen für erneuerbare Energien und E-Mobilität</li>
+              <li>Lieferkettensorgfaltsgesetz (Unternehmen müssen faire Bedingungen bei Zulieferern sicherstellen)</li>
+              <li>Verbot von Einwegplastik, Regelungen zu Produktlebensdauer (Recht auf Reparatur)</li>
+              <li>Bildungsangebote und Bewusstseinsbildung</li>
+            </ul>
+
+            <h4>🏭 Was können Unternehmen tun?</h4>
+            <ul>
+              <li>CO₂-neutrale Produktion (erneuerbare Energien in Fabriken)</li>
+              <li>Nachhaltige Lieferketten (fairer Handel, lokale Zulieferer)</li>
+              <li>Produktdesign für Langlebigkeit und Reparierbarkeit</li>
+              <li>Transparenz über Umweltauswirkungen (Nachhaltigkeitsberichte)</li>
+              <li>Corporate Social Responsibility (CSR) – freiwillige soziale und ökologische Verantwortung</li>
+            </ul>
+
+            <h4>🛒 Was können Verbraucher:innen tun?</h4>
+            <ul>
+              <li>Regional und saisonal einkaufen (kurze Transportwege, kein Treibhaus-Anbau)</li>
+              <li>Weniger Fleisch konsumieren (Fleischproduktion verursacht ca. 15 % der globalen CO₂-Emissionen)</li>
+              <li>Öffentliche Verkehrsmittel, Fahrrad, E-Mobilität statt Verbrenner</li>
+              <li>Reparieren statt wegwerfen (Repair Cafés, Second Hand)</li>
+              <li>Fairtrade-Produkte kaufen (faire Löhne für Erzeuger in Entwicklungsländern)</li>
+              <li>Grünen Strom wählen, Energie sparen</li>
+            </ul>
+
+            <h4>⚖️ Individuum vs. Struktur – wer trägt die Hauptverantwortung?</h4>
+            <p>Eine zentrale Debatte in der Nachhaltigkeitspolitik: Manche Unternehmen betonen die Eigenverantwortung der Verbraucher – und schieben damit Verantwortung ab. Kritiker:innen entgegnen: Strukturelle Probleme brauchen strukturelle Lösungen. Wenn kein Zug fährt, nützt die Bereitschaft, Bahn zu fahren, wenig. Wenn Reparatur teurer ist als Neukauf, kaufen die meisten neu – nicht aus Gleichgültigkeit, sondern weil das System so gebaut ist.</p>
+            <p style="margin-top:0.5rem">Konsens unter Wissenschaftlern: <strong>Alle drei Ebenen müssen zusammenwirken</strong> – individuelle Verhaltensänderung, Unternehmensverantwortung und staatliche Rahmenbedingungen.</p>
+          </div>
+        </div>
+      </div>
+      <div class="loesung-locked" id="lock-le5-t2">🔒 Musterlösung entsperrt nach 60 %.</div>
+      <div class="loesung-box" id="loesung-le5-t2">
+        <div class="loesung-label">✅ Musterlösung</div>
+        <p><strong>a) Maßnahmentabelle:</strong></p>
+        <ul>
+          <li>Verbraucher: Regional kaufen, weniger Fleisch, ÖPNV statt Auto, Second Hand. Ausführlich Regional: kurze Transportwege → weniger CO₂; lokale Wirtschaft gestärkt; Problem: oft teurer, nicht immer verfügbar.</li>
+          <li>Unternehmen: CO₂-neutrale Produktion, nachhaltige Lieferketten, reparierbare Produkte. Ausführlich reparierbar: weniger Rohstoffverbrauch, weniger Müll; Problem: höhere Herstellungskosten, niedrigere Absatzzahlen (Unternehmen verdienen weniger, wenn Produkte länger halten).</li>
+          <li>Staat: CO₂-Steuer, Subventionen für Erneuerbare, Recht auf Reparatur, Lieferkettensorgfaltsgesetz. Ausführlich CO₂-Steuer: macht fossile Energien teurer → Anreiz für Erneuerbare; Problem: belastet einkommensschwache Haushalte stärker → Klimageld als Ausgleich nötig.</li>
+        </ul>
+        <p style="margin-top:0.4rem"><strong>b) Kreislaufwirtschaft:</strong> Statt „nehmen–produzieren–wegwerfen" gilt: Produkte reparieren, wiederverwenden, recyceln. Vorteile: weniger Rohstoffverbrauch, weniger Müll, CO₂-Reduktion (Recycling spart bis zu 75 % CO₂ vs. Neuproduktion aus Rohmaterial). Herausforderungen: höhere Produktionskosten, fehlende Rücknahmeinfrastruktur, internationale Koordination.</p>
+        <p style="margin-top:0.4rem"><strong>c) Diskussion:</strong> Zustimmung (Pro strukturelle Lösung): (1) Wenn der Supermarkt keine regionalen Produkte führt, kann man nicht regional kaufen – Strukturen bestimmen Optionen. (2) Unternehmen haben größere CO₂-Fußabdrücke als Einzelpersonen – ihre Entscheidungen haben viel mehr Hebelwirkung. Mögliche Gegenposition: Ohne Nachfrageänderung bei Verbraucher:innen ändern Unternehmen ihr Angebot nicht (Markt reagiert auf Nachfrage).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz LE5 -->
+  <div class="quiz-section" id="quiz-le5">
+    <div class="quiz-locked-msg" id="quiz-le5-lock">🔒 Quiz entsperrt nach Ablauf beider Timer.<div class="quiz-progress" id="quiz-le5-prog">Timer abgeschlossen: 0 / 2</div></div>
+    <div id="quiz-le5-content" style="display:none">
+      <h4 style="margin-bottom:0.8rem;font-size:1rem;">🧠 Lernkontrolle (5 Min)</h4>
+      <div class="quiz-card">
+        <div class="quiz-q">1. Was beschreibt der Begriff „Kreislaufwirtschaft" (Circular Economy)?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz('le5','q1',this,false,'le5-1-hint')">Eine Wirtschaft, die nur im Inland produziert und konsumiert</button>
+          <button class="quiz-opt" onclick="checkQuiz('le5','q1',this,true,'le5-1-hint')">Ein System, in dem Produkte repariert, wiederverwendet und recycelt statt weggeworfen werden</button>
+          <button class="quiz-opt" onclick="checkQuiz('le5','q1',this,false,'le5-1-hint')">Wirtschaftskreislauf zwischen Haushalten und Unternehmen</button>
+          <button class="quiz-opt" onclick="checkQuiz('le5','q1',this,false,'le5-1-hint')">Staatliche Planung der gesamten Wirtschaft</button>
+        </div>
+        <div id="le5-1-hint" class="quiz-hint" style="display:none"></div>
+      </div>
+      <div class="quiz-card">
+        <div class="quiz-q">2. Welche drei Dimensionen müssen beim nachhaltigen Wirtschaften zusammenwirken?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz('le5','q2',this,false,'le5-2-hint')">Globalisierung, Digitalisierung, Klimaschutz</button>
+          <button class="quiz-opt" onclick="checkQuiz('le5','q2',this,false,'le5-2-hint')">Angebot, Nachfrage, Gleichgewicht</button>
+          <button class="quiz-opt" onclick="checkQuiz('le5','q2',this,true,'le5-2-hint')">Ökonomisch, ökologisch, sozial</button>
+          <button class="quiz-opt" onclick="checkQuiz('le5','q2',this,false,'le5-2-hint')">Staat, Markt, Individuum</button>
+        </div>
+        <div id="le5-2-hint" class="quiz-hint" style="display:none"></div>
+      </div>
+      <div id="quiz-le5-result" class="quiz-result" style="display:none"></div>
+    </div>
+  </div>
+
+  <div class="feedback-section">
+    <h4>💬 Feedback zur Lerneinheit 5 <span style="font-weight:400;color:var(--muted);font-size:0.85rem;">(freiwillig)</span></h4>
+    <div class="fb-row"><span class="fb-label">Wie gut hast du den Stoff verstanden?</span><div class="fb-stars" id="fb-le5-verstehen" data-key="le5-verstehen"></div></div>
+    <div class="fb-row"><span class="fb-label">Wie schwierig war die Einheit?</span><div class="fb-stars" id="fb-le5-schwierigkeit" data-key="le5-schwierigkeit"></div></div>
+    <div class="fb-row"><span class="fb-label">Das Wichtigste für mich war … *</span><textarea class="fb-text" id="fb-le5-wichtigstes" placeholder="Schreibe in 1–2 Sätzen …"></textarea></div>
+    <button class="btn-feedback" onclick="saveFeedback('le5')">Feedback speichern</button>
+    <div class="fb-sent" id="fb-le5-sent">✓ Gespeichert!</div>
+  </div>
+  <div class="export-bar"><button class="btn-export" onclick="exportHTML()">⬇ HTML mit meinen Lösungen speichern</button></div>
+</div>
+
+</main>
+
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- JAVASCRIPT                                                        -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<script>
+// ── Session-ID & LocalStorage-Prefix ────────────────────────────────
+let SID = sessionStorage.getItem('wbs_sid');
+if (!SID) {
+  SID = 'sid_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+  sessionStorage.setItem('wbs_sid', SID);
+}
+function ls(key) { return SID + '_' + key; }
+
+// ── Timer State ──────────────────────────────────────────────────────
+const _timers = {};
+const _timerDone = {};
+
+// ── Quiz State ───────────────────────────────────────────────────────
+const _quizAnswers = {
+  le1: {q1: null, q2: null},
+  le2: {q1: null, q2: null},
+  le3: {q1: null, q2: null},
+  le4: {q1: null, q2: null},
+  le5: {q1: null, q2: null}
+};
+const _quizAnswered = {};
+
+// ── LOGIN ─────────────────────────────────────────────────────────────
+const inpInitialen = document.getElementById('inp-initialen');
+const inpK = document.getElementById('inp-klasse');
+const btnS = document.getElementById('btn-start');
+
+function checkInputs() {
+  const init = inpInitialen.value.trim();
+  const kl   = inpK.value.trim();
+  // Initialen: mind. 2 Zeichen (z. B. "MK" oder "M.K."), Klasse: mind. 2 Zeichen
+  btnS.disabled = init.length < 2 || kl.length < 2;
+}
+inpInitialen.addEventListener('input', checkInputs);
+inpK.addEventListener('input', checkInputs);
+
+// Auto-format: Punkte nach jedem Buchstaben einfügen (M → M., MK → M.K.)
+inpInitialen.addEventListener('blur', function() {
+  let val = this.value.trim().toUpperCase().replace(/[^A-ZÄÖÜa-zäöü]/g, '');
+  if (val.length >= 1) {
+    this.value = val.split('').join('.') + '.';
+  }
+  checkInputs();
+});
+
+// Check if already logged in this session
+const savedIdent = sessionStorage.getItem('wbs_ident');
+const savedMeta  = document.querySelector('meta[data-savedname]');
+if (savedIdent) {
+  document.getElementById('login-overlay').style.display = 'none';
+  document.getElementById('user-display').textContent = savedIdent;
+  updateAnonCode(savedIdent);
+} else if (savedMeta && savedMeta.getAttribute('data-savedname')) {
+  const n = savedMeta.getAttribute('data-savedname');
+  document.getElementById('login-overlay').style.display = 'none';
+  document.getElementById('user-display').textContent = n;
+  sessionStorage.setItem('wbs_ident', n);
+  updateAnonCode(n);
+}
+
+btnS.addEventListener('click', function() {
+  const initialen = inpInitialen.value.trim() || '??';
+  const klasse    = inpK.value.trim() || '?';
+  const ident     = initialen + ' · ' + klasse;
+  sessionStorage.setItem('wbs_ident',  ident);
+  sessionStorage.setItem('wbs_klasse', klasse);
+  document.getElementById('user-display').textContent = ident;
+  updateAnonCode(ident);
+  document.getElementById('login-overlay').style.display = 'none';
+  restoreAll();
+});
+
+function updateAnonCode(ident) {
+  // Anonymer Code aus Initialen + Klasse + zufälligem Suffix – kein Name
+  const klasse = sessionStorage.getItem('wbs_klasse') || '?';
+  const suffix = SID.slice(-4).toUpperCase();
+  const code   = (ident || '??').split('·')[0].trim().replace(/\./g,'') + '-' + klasse.toUpperCase().replace(/\s/g,'') + '-' + suffix;
+  document.getElementById('anon-code-display').textContent = code;
+  sessionStorage.setItem('wbs_anoncode', code);
+}
+
+// ── TAB NAVIGATION ───────────────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.le-panel').forEach(p => p.classList.remove('active'));
+    this.classList.add('active');
+    document.getElementById('le' + this.dataset.le).classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+});
+
+// ── TOGGLE SECTION ───────────────────────────────────────────────────
+function toggleSection(id) {
+  const content = document.getElementById(id);
+  const btn = content.previousElementSibling;
+  content.classList.toggle('visible');
+  btn.classList.toggle('open');
+}
+
+// ── TIMER ────────────────────────────────────────────────────────────
+function toggleTimer(taskId, totalSec) {
+  if (_timers[taskId] && _timers[taskId].running) {
+    // Pause
+    clearInterval(_timers[taskId].interval);
+    _timers[taskId].running = false;
+    document.getElementById(taskId + '-btn').textContent = '▶ Weiter';
+  } else {
+    if (!_timers[taskId]) {
+      _timers[taskId] = { remaining: totalSec, running: false, interval: null, total: totalSec };
+    }
+    _timers[taskId].running = true;
+    document.getElementById(taskId + '-btn').textContent = '⏸ Pause';
+    _timers[taskId].interval = setInterval(() => {
+      _timers[taskId].remaining--;
+      const r = _timers[taskId].remaining;
+      updateTimerDisplay(taskId, r, totalSec);
+      // 60% unlock
+      if (r <= Math.floor(totalSec * 0.4)) {
+        unlockLoesung(taskId);
+      }
+      if (r <= 0) {
+        clearInterval(_timers[taskId].interval);
+        _timers[taskId].running = false;
+        _timerDone[taskId] = true;
+        document.getElementById(taskId + '-btn').textContent = '✓ Zeit abgelaufen';
+        document.getElementById(taskId + '-btn').disabled = true;
+        unlockLoesung(taskId);
+        checkQuizUnlock(taskId);
+      }
+    }, 1000);
+  }
+}
+
+function updateTimerDisplay(taskId, remaining, total) {
+  const m = Math.floor(remaining / 60);
+  const s = remaining % 60;
+  const el = document.getElementById(taskId + '-display');
+  el.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  el.classList.toggle('urgent', remaining <= 120 && remaining > 0);
+}
+
+function unlockLoesung(taskId) {
+  const lockEl = document.getElementById('lock-' + taskId);
+  const solEl = document.getElementById('loesung-' + taskId);
+  if (lockEl) lockEl.style.display = 'none';
+  if (solEl) solEl.classList.add('unlocked');
+}
+
+function checkQuizUnlock(taskId) {
+  // taskId = 'le1-t1' or 'le1-t2'
+  const parts = taskId.split('-');
+  const le = parts[0]; // 'le1'
+  // Count done timers for this LE
+  const t1Done = _timerDone[le + '-t1'] || false;
+  const t2Done = _timerDone[le + '-t2'] || false;
+  const count = (t1Done ? 1 : 0) + (t2Done ? 1 : 0);
+  const prog = document.getElementById('quiz-' + le + '-prog');
+  if (prog) prog.textContent = 'Timer abgeschlossen: ' + count + ' / 2';
+  if (t1Done && t2Done) {
+    document.getElementById('quiz-' + le + '-lock').style.display = 'none';
+    document.getElementById('quiz-' + le + '-content').style.display = 'block';
+  }
+}
+
+// ── QUIZ ─────────────────────────────────────────────────────────────
+const quizHints = {
+  le1: {
+    q1: { correct: 'Richtig! Der tertiäre Sektor (Dienstleistungen) macht über 74 % aller Beschäftigten aus.', wrong: 'Nicht ganz. Mit über 74 % dominiert der tertiäre Sektor (Dienstleistungen) klar.' },
+    q2: { correct: 'Richtig! Das Sparparadoxon zeigt: Was für den Einzelnen klug ist (sparen), kann gesamtwirtschaftlich schaden, wenn alle es gleichzeitig tun.', wrong: 'Nicht ganz. Das Sparparadoxon besagt: Wenn alle gleichzeitig sparen, bricht der Wirtschaftskreislauf zusammen – was für den Einzelnen vernünftig ist, schadet der Volkswirtschaft.' }
+  },
+  le2: {
+    q1: { correct: 'Korrekt! „Markt so frei wie möglich – Staat so stark wie nötig" ist das Kernprinzip der Sozialen Marktwirtschaft.', wrong: 'Nicht ganz. Das Kernprinzip lautet: „Markt so frei wie möglich – Staat so stark wie nötig."' },
+    q2: { correct: 'Richtig! Staatliche Festlegung aller Güterpreise ist ein Merkmal der Planwirtschaft, nicht der Sozialen Marktwirtschaft.', wrong: 'Achtung! Zentrale Preisfestsetzung für alle Waren gehört zur Planwirtschaft, nicht zur Sozialen Marktwirtschaft.' }
+  },
+  le3: {
+    q1: { correct: 'Richtig! Sinkt das Angebot bei gleicher Nachfrage, übersteigt die Nachfrage das Angebot → der Preis steigt bis zum neuen Gleichgewicht.', wrong: 'Nicht ganz. Sinkt das Angebot bei gleicher Nachfrage → Preis steigt (Knappheit treibt den Preis hoch).' },
+    q2: { correct: 'Korrekt! Externe Effekte entstehen, wenn Dritte Kosten oder Nutzen tragen, ohne am Markt beteiligt zu sein – z. B. Umweltverschmutzung durch ein Unternehmen.', wrong: 'Nicht ganz. Externe Effekte = Kosten oder Nutzen, die Dritte tragen, obwohl sie nicht am Markt beteiligt sind (z. B. Umweltschäden).' }
+  },
+  le4: {
+    q1: { correct: 'Richtig! Technisch gilt eine Rezession, wenn das BIP in zwei aufeinanderfolgenden Quartalen negativ wächst.', wrong: 'Nicht ganz. Rezession = zwei aufeinanderfolgende Quartale mit negativem BIP-Wachstum.' },
+    q2: { correct: 'Richtig! Hohe Beschäftigung und steigende Löhne (Vollbeschäftigung) erhöhen die Kaufkraft → höhere Nachfrage → Preise steigen (Inflation). Klassischer Zielkonflikt.', wrong: 'Nicht ganz. Vollbeschäftigung und hohe Löhne erhöhen die Nachfrage → Preise steigen → Inflation. Das ist der klassische Zielkonflikt im Magischen Viereck.' }
+  },
+  le5: {
+    q1: { correct: 'Richtig! Kreislaufwirtschaft = reparieren, wiederverwenden, recyceln statt wegwerfen. Müll wird zur Ressource.', wrong: 'Nicht ganz. Kreislaufwirtschaft bedeutet: Produkte reparieren, wiederverwenden, recyceln – statt linear zu „nehmen – produzieren – wegwerfen".' },
+    q2: { correct: 'Richtig! Die drei Dimensionen der Nachhaltigkeit: ökonomisch (wirtschaftliche Leistung), ökologisch (Umweltschutz), sozial (Gerechtigkeit).', wrong: 'Nicht ganz. Nachhaltiges Wirtschaften verbindet drei Dimensionen: ökonomisch, ökologisch und sozial.' }
+  }
+};
+
+const _quizCorrect = {};
+
+function checkQuiz(le, q, btn, isCorrect, hintId) {
+  const key = le + '_' + q;
+  if (_quizAnswered[key]) return;
+  _quizAnswered[key] = true;
+  // disable all options in this card
+  btn.closest('.quiz-options').querySelectorAll('.quiz-opt').forEach(b => b.disabled = true);
+  // Mark right/wrong
+  if (isCorrect) {
+    btn.classList.add('correct');
+    _quizCorrect[key] = true;
+  } else {
+    btn.classList.add('wrong');
+    _quizCorrect[key] = false;
+    // highlight correct
+    btn.closest('.quiz-options').querySelectorAll('.quiz-opt').forEach(b => {
+      b.textContent_check = b.onclick && b.onclick.toString();
+    });
+  }
+  const hint = document.getElementById(hintId);
+  hint.style.display = 'block';
+  hint.className = 'quiz-hint ' + (isCorrect ? 'correct' : 'wrong');
+  hint.textContent = isCorrect ? quizHints[le][q].correct : quizHints[le][q].wrong;
+
+  // Check if all questions answered
+  const allQ = Object.keys(_quizAnswered).filter(k => k.startsWith(le + '_'));
+  const totalQ = 2;
+  if (allQ.length >= totalQ) {
+    const correctCount = allQ.filter(k => _quizCorrect[k]).length;
+    const result = document.getElementById('quiz-' + le + '-result');
+    result.style.display = 'block';
+    result.textContent = '🎉 Ergebnis: ' + correctCount + ' / ' + totalQ + ' richtig' + (correctCount === totalQ ? ' – Perfekt!' : ' – schau dir die Erklärungen nochmals an.');
+  }
+}
+
+// ── ANSWER AUTOSAVE ─────────────────────────────────────────────────
+document.querySelectorAll('.answer-field').forEach(ta => {
+  const key = ls('answer_' + ta.id);
+  const saved = localStorage.getItem(key);
+  if (saved) ta.value = saved;
+  ta.addEventListener('input', function() {
+    localStorage.setItem(key, this.value);
+    const statusEl = document.getElementById(this.id + '-status');
+    if (statusEl) { statusEl.textContent = '✓ Gespeichert'; setTimeout(() => { statusEl.textContent = ''; }, 2000); }
+  });
+});
+
+// ── FEEDBACK STARS ───────────────────────────────────────────────────
+document.querySelectorAll('.fb-stars').forEach(container => {
+  const key = container.dataset.key;
+  const saved = parseInt(localStorage.getItem(ls('fb_' + key))) || 0;
+  for (let i = 1; i <= 5; i++) {
+    const star = document.createElement('span');
+    star.className = 'fb-star' + (i <= saved ? ' active' : '');
+    star.textContent = '⭐';
+    star.dataset.val = i;
+    star.addEventListener('click', function() {
+      const val = parseInt(this.dataset.val);
+      localStorage.setItem(ls('fb_' + key), val);
+      container.querySelectorAll('.fb-star').forEach((s,idx) => {
+        s.classList.toggle('active', idx < val);
+      });
+    });
+    container.appendChild(star);
+  }
+});
+
+// ── FEEDBACK SAVE ───────────────────────────────────────────────────
+function saveFeedback(le) {
+  const wichtig = document.getElementById('fb-' + le + '-wichtigstes').value.trim();
+  if (wichtig) localStorage.setItem(ls('fb_' + le + '_wichtig'), wichtig);
+  document.getElementById('fb-' + le + '-sent').style.display = 'block';
+}
+
+// Restore feedback text
+['le1','le2','le3','le4','le5'].forEach(le => {
+  const el = document.getElementById('fb-' + le + '-wichtigstes');
+  if (el) { const v = localStorage.getItem(ls('fb_' + le + '_wichtig')); if (v) el.value = v; }
+});
+
+// ── RESTORE ALL ─────────────────────────────────────────────────────
+function restoreAll() {
+  document.querySelectorAll('.answer-field').forEach(ta => {
+    const key = ls('answer_' + ta.id);
+    const saved = localStorage.getItem(key);
+    if (saved) ta.value = saved;
+  });
+}
+
+// ── HTML EXPORT – Safari/iOS-kompatibel ──────────────────────────────
+//
+// Strategie: Antworten werden auf ZWEI Wegen eingebettet, damit das
+// wiedergeöffnete HTML die Texte zuverlässig restauriert:
+//
+//  1. Direkt als escaped Textinhalt in <textarea data-saved="…">
+//     → funktioniert immer, auch wenn localStorage gesperrt ist
+//  2. Als JSON in einem <script id="wbs-saved-data"> Block
+//     → schnelles Parsen beim Laden
+//
+// Download-Strategie:
+//  • Primär: <a download> mit Blob-URL + simuliertem Klick (Chrome/Firefox/Safari Desktop)
+//  • Fallback A: data:text/html URI im neuen Tab (Safari iOS 16+)
+//  • Fallback B: window.open mit document.write (ältere iOS-Safari)
+//
+function exportHTML() {
+  // 1. Alle Antworten sammeln
+  const answers = {};
+  document.querySelectorAll('.answer-field').forEach(ta => {
+    answers[ta.id] = ta.value;
+  });
+
+  // 2. HTML des aktuellen Dokuments klonen
+  let html = document.documentElement.outerHTML;
+
+  // 3. Antworten direkt in die <textarea>-Elemente schreiben:
+  //    Ersetze jedes <textarea id="answer-…" …></textarea>
+  //    durch <textarea id="answer-…" …>INHALT</textarea>
+  Object.entries(answers).forEach(([id, val]) => {
+    if (!val) return;
+    // Escape HTML-Sonderzeichen für den Textinhalt
+    const escaped = val
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+    // Regex: findet die textarea mit dieser ID und ersetzt ihren Inhalt
+    const re = new RegExp(
+      '(<textarea[^>]*\\bid=["\']' + id.replace(/[-]/g,'\\-') + '["\'][^>]*>)[\\s\\S]*?(</textarea>)',
+      'i'
+    );
+    html = html.replace(re, '$1' + escaped + '$2');
+  });
+
+  // 4. JSON-Block einbetten (Fallback-Restore)
+  const ident   = sessionStorage.getItem('wbs_ident') || '';
+  const jsonData = JSON.stringify(answers)
+    .replace(/</g, '\\u003c')   // XSS-safe
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026');
+  const dataScript = '<script id="wbs-saved-data" type="application/json" data-ident="'
+    + ident.replace(/"/g, '&quot;') + '">'
+    + jsonData
+    + '<\/script>';
+  html = html.replace('</head>', dataScript + '</head>');
+
+  // 5. Login-Overlay beim Wiederherstellen sofort ausblenden
+  //    (Overlay-div bekommt style="display:none" wenn ident vorhanden)
+  if (ident) {
+    html = html.replace(
+      'id="login-overlay"',
+      'id="login-overlay" style="display:none"'
+    );
+  }
+
+  // 6. Dateiname
+  const filename = 'WBS_Wirtschaft_'
+    + (ident || 'Anonym').replace(/[\s·.]/g,'_').replace(/_+/g,'_')
+    + '.html';
+
+  // 7. Download – drei Ebenen für maximale Kompatibilität
+  try {
+    // Ebene 1: Blob + <a download> (funktioniert auf Desktop-Safari, Chrome, Firefox)
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href     = url;
+    a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    // Kurz warten, dann URL freigeben
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 3000);
+
+    // Ebene 2 (Safari iOS): Falls Blob-Download nicht funktioniert,
+    // zeige nach kurzer Verzögerung den data-URI-Fallback an
+    setTimeout(() => {
+      if (document.hidden) return; // Tab noch aktiv → Blob hat funktioniert
+      _safariFallbackDownload(html, filename);
+    }, 800);
+
+  } catch(e) {
+    _safariFallbackDownload(html, filename);
+  }
+}
+
+function _safariFallbackDownload(html, filename) {
+  // data: URI im neuen Tab öffnen → Safari iOS zeigt "Teilen"-Dialog
+  // Hinweis wird dem Nutzer angezeigt
+  try {
+    const encoded = 'data:text/html;charset=utf-8,' + encodeURIComponent(html);
+    const win = window.open(encoded, '_blank');
+    if (!win) throw new Error('popup blocked');
+    _showExportHint(filename);
+  } catch(e2) {
+    // Letzter Fallback: Inhalt in neuem Fenster anzeigen
+    try {
+      const win2 = window.open('', '_blank');
+      win2.document.open();
+      win2.document.write(html);
+      win2.document.close();
+      _showExportHint(filename);
+    } catch(e3) {
+      alert('Export konnte nicht gestartet werden. Bitte versuche es über einen anderen Browser.');
+    }
+  }
+}
+
+function _showExportHint(filename) {
+  // Kurze Anleitung für iOS-Nutzer einblenden
+  const existing = document.getElementById('export-hint-box');
+  if (existing) return;
+  const box = document.createElement('div');
+  box.id = 'export-hint-box';
+  box.style.cssText = [
+    'position:fixed','bottom:1rem','left:50%','transform:translateX(-50%)',
+    'background:#1e3a8a','color:#fff','padding:1rem 1.4rem','border-radius:12px',
+    'box-shadow:0 4px 20px rgba(0,0,0,0.4)','z-index:9998','max-width:90vw',
+    'font-size:0.88rem','line-height:1.6','text-align:center'
+  ].join(';');
+  box.innerHTML = '📄 <strong>Safari-Tipp:</strong> Seite wird in neuem Tab geöffnet.<br>'
+    + 'Tippe auf <strong>„Teilen"</strong> → <strong>„Auf dem iPhone sichern"</strong><br>'
+    + 'oder <strong>„Dateien"</strong>, um die HTML-Datei zu speichern.<br>'
+    + '<button onclick="this.parentNode.remove()" style="margin-top:0.6rem;padding:0.3rem 1rem;'
+    + 'background:#f59e0b;color:#1e2a3a;border:none;border-radius:8px;font-weight:700;cursor:pointer;">OK</button>';
+  document.body.appendChild(box);
+  setTimeout(() => { if (box.parentNode) box.remove(); }, 12000);
+}
+
+// ── RESTORE BEIM ÖFFNEN DER GESPEICHERTEN HTML-DATEI ────────────────
+//
+// Zwei Quellen werden beim Laden geprüft:
+//  1. <script id="wbs-saved-data"> JSON-Block  (Hauptquelle)
+//  2. textarea-Inhalte direkt (Fallback, bereits vom Browser gesetzt)
+//
+window.addEventListener('DOMContentLoaded', () => {
+  // Quelle 1: JSON-Datenblock
+  const dataEl = document.getElementById('wbs-saved-data');
+  if (dataEl) {
+    try {
+      const parsed = JSON.parse(dataEl.textContent || dataEl.innerHTML);
+      Object.entries(parsed).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el && val) el.value = val;
+      });
+      // Ident aus data-Attribut wiederherstellen → Overlay bleibt weg
+      const savedIdent = dataEl.getAttribute('data-ident');
+      if (savedIdent && !sessionStorage.getItem('wbs_ident')) {
+        sessionStorage.setItem('wbs_ident', savedIdent);
+        const ud = document.getElementById('user-display');
+        if (ud) ud.textContent = savedIdent;
+        updateAnonCode(savedIdent);
+      }
+    } catch(e) {
+      console.warn('WBS restore: JSON parse failed', e);
+    }
+  }
+
+  // Quelle 2: textarea-Elemente haben ihren Inhalt bereits durch den
+  // Browser gesetzt (data-saved-Attribut wird nicht gebraucht) –
+  // nichts weiter zu tun, außer sicherzustellen dass das Overlay weg ist
+  if (document.getElementById('login-overlay') &&
+      document.getElementById('login-overlay').style.display === 'none') {
+    // Overlay bereits ausgeblendet durch exportiertes HTML → nichts tun
+  }
+});
+</script>
+
+</body>
+</html>
